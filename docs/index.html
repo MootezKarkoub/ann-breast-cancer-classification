@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artificial Neural Networks for Breast Cancer Classification</title>
+<style>
+:root{--red:#C90C0F;--red-dk:#9E0A0C;--ink:#1D1D1B;--g1:#4A4A48;--g2:#7A7978;--g3:#BDBCBC;--g4:#E4E3E3;--g5:#F4F4F3}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 Raleway,"Segoe UI","Helvetica Neue",Arial,sans-serif;background:var(--g5);color:var(--ink)}
+a{color:var(--red)}
+.in{max-width:1080px;margin:0 auto;padding:0 20px}
+.top{background:#fff;border-bottom:1px solid var(--g4)}
+.top .in{display:flex;align-items:center;gap:22px;padding-top:14px;padding-bottom:14px}
+.top img{height:52px;display:block}
+.top .sep{width:1px;align-self:stretch;background:var(--g4)}
+.top .course{font-size:13px;color:var(--g2);line-height:1.35}
+.top .course b{display:block;color:var(--ink);font-size:14.5px}
+.hero{background:var(--ink);color:#fff;padding:34px 0 30px}
+.hero h1{margin:0 0 6px;font-size:28px;line-height:1.25}
+.hero h1 span{color:var(--red)}
+.hero p{margin:0;color:var(--g3);max-width:760px}
+main{padding:26px 0 40px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{background:#fff;border:1px solid var(--g4);border-top:3px solid var(--ink);padding:18px 20px;display:flex;flex-direction:column}
+.card.main{border-top-color:var(--red)}
+.card h2{margin:0 0 6px;font-size:17px}
+.card p{margin:0 0 14px;color:var(--g1);font-size:14px;flex:1}
+.btn{display:inline-block;border:1px solid var(--g3);background:#fff;color:var(--ink);padding:7px 14px;text-decoration:none;font-size:14px;margin:0 6px 6px 0}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn.primary:hover{background:var(--red-dk)}
+h3{margin:30px 0 10px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--g1);padding-left:9px;border-left:3px solid var(--red)}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid var(--g4);font-size:14px}
+th,td{padding:8px 12px;border-bottom:1px solid var(--g4);text-align:left;vertical-align:top}
+th{background:var(--g5);font-weight:700}
+ul.files{margin:0;padding-left:18px}
+ul.files li{margin:3px 0}
+.note{font-size:13.5px;color:var(--g1);background:#fff;border:1px solid var(--g4);border-left:4px solid var(--g3);padding:10px 14px}
+footer{border-top:1px solid var(--g4);background:#fff;font-size:13px;color:var(--g2)}
+footer .in{padding-top:16px;padding-bottom:16px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center}
+footer img{height:30px}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <img src="esprit_logo.svg" alt="ESPRIT">
+  <div class="sep"></div>
+  <div class="course"><b>Machine Learning, Project 1</b>ESPRIT School of Engineering, class 4IET-I4</div>
+</div></header>
+
+<section class="hero"><div class="in">
+  <h1>Artificial Neural Networks for <span>Breast Cancer</span> Classification</h1>
+  <p>A multilayer perceptron that classifies breast tumors as benign or malignant, built with the CRISP-DM method on two Wisconsin datasets (WDBC, 569 patients, and WBCD, 683 patients). Grid Search, Taguchi design and Random Search are compared, with recall as the main metric.</p>
+</div></section>
+
+<main><div class="in">
+  <div class="cards">
+    <div class="card main">
+      <h2>Try the model</h2>
+      <p>The trained networks run in your browser. Enter one patient with sliders and see the prediction and its explanation, or load a CSV file of patients. Nothing is sent anywhere.</p>
+      <div><a class="btn primary" href="app.html">Open the app</a></div>
+    </div>
+    <div class="card">
+      <h2>Read the work</h2>
+      <p>The IEEE conference article (6 pages) and the full project report.</p>
+      <div><a class="btn" href="reports/ANN_Breast_Cancer_IEEE.pdf">IEEE article (PDF)</a><a class="btn" href="reports/ANN_Full_Project_Report.pdf">Full report (PDF)</a></div>
+    </div>
+  </div>
+
+  <h3>Key results on the held-out test set</h3>
+  <table>
+    <tr><th></th><th>WDBC</th><th>WBCD</th></tr>
+    <tr><td>Chosen network</td><td>2 hidden layers of 64, learning rate 0.1</td><td>2 hidden layers of 8, learning rate 0.001</td></tr>
+    <tr><td>Decision threshold</td><td>0.50</td><td>0.40</td></tr>
+    <tr><td>10-fold CV accuracy</td><td>96.8%</td><td>97.4%</td></tr>
+    <tr><td>Test recall</td><td>92.9% (3 missed of 42)</td><td>97.9% (1 missed of 48)</td></tr>
+    <tr><td>Test specificity</td><td>100%</td><td>95.5%</td></tr>
+  </table>
+
+  <h3>Code</h3>
+  <ul class="files">
+    <li><a href="https://github.com/MootezKarkoub/ann-breast-cancer-classification/blob/main/notebooks/Project1_ANN_Full.ipynb">The full notebook: all six CRISP-DM phases</a></li>
+    <li><a href="https://github.com/MootezKarkoub/ann-breast-cancer-classification">Source repository on GitHub</a></li>
+  </ul>
+
+  <h3>Team</h3>
+  <p>Mootez Karkoub, Saif Eddine Dhouibi, Islem Ben Abid, Wejden Oueslati, Maryem Ben Hadj Abdallah, Mariem Ben Hamza. Supervised by Ms. Ghada Setti.</p>
+
+  <p class="note">Decision support only, for study purposes. This tool does not make a diagnosis: the doctor decides.</p>
+</div></main>
+
+<footer><div class="in">
+  <img src="esprit_logo.svg" alt="ESPRIT">
+  <span>Data: WDBC and WBCD, UCI Machine Learning Repository (CC BY 4.0)</span>
+  <span>Code: MIT License</span>
+</div></footer>
+</body>
+</html>

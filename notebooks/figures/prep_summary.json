@@ -1,0 +1,115 @@
+{
+  "seed": 42,
+  "test_size": 0.2,
+  "n_folds": 5,
+  "corr_limit": 0.95,
+  "skew_limit": 2,
+  "wdbc_split": {
+    "full": 569,
+    "train": 455,
+    "test": 114,
+    "pct_mal_full": 37.3,
+    "pct_mal_train": 37.4,
+    "pct_mal_test": 36.8
+  },
+  "wdbc_folds": [
+    {
+      "fold": 1,
+      "train size": 364,
+      "validation size": 91,
+      "% malignant (validation)": 37.4
+    },
+    {
+      "fold": 2,
+      "train size": 364,
+      "validation size": 91,
+      "% malignant (validation)": 37.4
+    },
+    {
+      "fold": 3,
+      "train size": 364,
+      "validation size": 91,
+      "% malignant (validation)": 37.4
+    },
+    {
+      "fold": 4,
+      "train size": 364,
+      "validation size": 91,
+      "% malignant (validation)": 37.4
+    },
+    {
+      "fold": 5,
+      "train size": 364,
+      "validation size": 91,
+      "% malignant (validation)": 37.4
+    }
+  ],
+  "wdbc_dropped": [
+    "mean perimeter",
+    "mean area",
+    "perimeter error",
+    "area error",
+    "worst radius",
+    "worst perimeter",
+    "worst area"
+  ],
+  "wdbc_reduced_n": 23,
+  "wdbc_log_features": [
+    "concavity error",
+    "fractal dimension error",
+    "radius error",
+    "smoothness error",
+    "symmetry error"
+  ],
+  "wdbc_skew": {
+    "concavity error": {
+      "skewness before": 5.39,
+      "skewness after": -0.57,
+      "shift c": 0.00276
+    },
+    "fractal dimension error": {
+      "skewness before": 4.09,
+      "skewness after": 1.02,
+      "shift c": 0.00146
+    },
+    "radius error": {
+      "skewness before": 3.18,
+      "skewness after": 0.99,
+      "shift c": 0.15868
+    },
+    "smoothness error": {
+      "skewness before": 2.46,
+      "skewness after": 0.82,
+      "shift c": 0.00365
+    },
+    "symmetry error": {
+      "skewness before": 2.25,
+      "skewness after": 1.09,
+      "shift c": 0.01151
+    }
+  },
+  "wbcd_missing_classes": {
+    "Benign": 14,
+    "Malignant": 2
+  },
+  "wbcd_after_n": 683,
+  "wbcd_pct_mal_before": 34.5,
+  "wbcd_pct_mal_after": 35.0,
+  "wbcd_split": {
+    "train": 546,
+    "test": 137,
+    "pct_mal_train": 35.0,
+    "pct_mal_test": 35.0
+  },
+  "wbcd_dropped": [],
+  "wbcd_log_features": [
+    "mitoses"
+  ],
+  "wbcd_skew": {
+    "mitoses": {
+      "skewness before": 3.52,
+      "skewness after": 2.61,
+      "shift c": 1.0
+    }
+  }
+}

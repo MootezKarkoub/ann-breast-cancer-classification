@@ -1,0 +1,17 @@
+{
+ "features": [
+  "clump_thickness",
+  "cell_size_uniformity",
+  "cell_shape_uniformity",
+  "marginal_adhesion",
+  "single_epithelial_cell_size",
+  "bare_nuclei",
+  "bland_chromatin",
+  "normal_nucleoli",
+  "mitoses"
+ ],
+ "dropped": [],
+ "log_shift": {
+  "mitoses": 1.0
+ }
+}

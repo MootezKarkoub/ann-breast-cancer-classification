@@ -1,0 +1,43 @@
+{
+ "features": [
+  "mean radius",
+  "mean texture",
+  "mean smoothness",
+  "mean compactness",
+  "mean concavity",
+  "mean concave points",
+  "mean symmetry",
+  "mean fractal dimension",
+  "radius error",
+  "texture error",
+  "smoothness error",
+  "compactness error",
+  "concavity error",
+  "concave points error",
+  "symmetry error",
+  "fractal dimension error",
+  "worst texture",
+  "worst smoothness",
+  "worst compactness",
+  "worst concavity",
+  "worst concave points",
+  "worst symmetry",
+  "worst fractal dimension"
+ ],
+ "dropped": [
+  "mean perimeter",
+  "mean area",
+  "perimeter error",
+  "area error",
+  "worst radius",
+  "worst perimeter",
+  "worst area"
+ ],
+ "log_shift": {
+  "concavity error": 0.0027579000000000006,
+  "fractal dimension error": 0.0014644,
+  "radius error": 0.15868000000000002,
+  "smoothness error": 0.0036473,
+  "symmetry error": 0.011508000000000001
+ }
+}

@@ -1,0 +1,63 @@
+{
+  "wdbc_missing": 0,
+  "wdbc_duplicates": 0,
+  "wdbc_n": 569,
+  "wdbc_counts": {
+    "Benign": 357,
+    "Malignant": 212
+  },
+  "wdbc_pct": {
+    "Benign": 62.7,
+    "Malignant": 37.3
+  },
+  "wdbc_scale_small": [
+    "fractal dimension error",
+    0.03
+  ],
+  "wdbc_scale_big": [
+    "worst area",
+    4254.0
+  ],
+  "wdbc_rows_outliers": 171,
+  "wdbc_top_outlier_feats": {
+    "area error": 65,
+    "radius error": 38,
+    "perimeter error": 38,
+    "worst area": 35,
+    "smoothness error": 30
+  },
+  "wdbc_strong_pairs": 21,
+  "wdbc_top_target_corr": {
+    "worst concave points": 0.794,
+    "worst perimeter": 0.783,
+    "mean concave points": 0.777,
+    "worst radius": 0.776,
+    "mean perimeter": 0.743
+  },
+  "wdbc_low_target_corr": {
+    "symmetry error": 0.007,
+    "texture error": 0.008,
+    "mean fractal dimension": 0.013
+  },
+  "wbcd_missing": 16,
+  "wbcd_dup_ids": 54,
+  "wbcd_dup_rows": 236,
+  "wbcd_n": 699,
+  "wbcd_counts": {
+    "Benign": 458,
+    "Malignant": 241
+  },
+  "wbcd_pct": {
+    "Benign": 65.5,
+    "Malignant": 34.5
+  },
+  "wbcd_top_target_corr": {
+    "bare_nuclei": 0.823,
+    "cell_shape_uniformity": 0.819,
+    "cell_size_uniformity": 0.818
+  },
+  "wbcd_low_target_corr": {
+    "mitoses": 0.423
+  },
+  "wbcd_size_shape_corr": 0.907
+}

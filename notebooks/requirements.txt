@@ -1,0 +1,9 @@
+# Project 1 ANN: packages for the notebooks and the app
+numpy
+pandas
+matplotlib
+seaborn
+joblib
+scikit-learn==1.10.0   # same version as the saved models; another recent version works if you re-run the notebook from Phase 4 onward
+jupyter
+streamlit              # only for the app (deployment/app.py)

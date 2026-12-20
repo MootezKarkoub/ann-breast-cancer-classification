@@ -1,0 +1,18 @@
+{
+ "wdbc": {
+  "design": [
+   2,
+   64,
+   0.1
+  ],
+  "threshold": 0.5
+ },
+ "wbcd": {
+  "design": [
+   2,
+   8,
+   0.001
+  ],
+  "threshold": 0.4
+ }
+}

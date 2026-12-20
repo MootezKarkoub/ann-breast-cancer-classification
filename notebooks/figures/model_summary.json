@@ -1,0 +1,334 @@
+{
+  "seed": 42,
+  "init_seeds": [
+    42,
+    43,
+    44
+  ],
+  "wdbc_random100": {
+    "mean recall": 0.9627843137254901,
+    "worst recall": 0.9588235294117647,
+    "best recall": 0.9647058823529412,
+    "% of draws finding the global best": 22.0,
+    "% of draws within the noise level": 100.0
+  },
+  "wdbc_comparison": [
+    {
+      "method": "Grid Search",
+      "trials": 125,
+      "best design": "4 x 16, lr=0.005",
+      "recall": 0.9647058823529412,
+      "specificity": 0.9766081871345028,
+      "f1": 0.962926997379034,
+      "accuracy": 0.9721611721611723,
+      "roc_auc": 0.993498452012384,
+      "time (s)": 596.5,
+      "found the global best": true,
+      "recall gap (points)": 0.0,
+      "gap within noise": true
+    },
+    {
+      "method": "Taguchi",
+      "trials": 26,
+      "best design": "4 x 128, lr=0.005",
+      "recall": 0.9627450980392157,
+      "specificity": 0.9801169590643274,
+      "f1": 0.9646236440183065,
+      "accuracy": 0.9736263736263736,
+      "roc_auc": 0.9936704506363949,
+      "time (s)": 111.7,
+      "found the global best": false,
+      "recall gap (points)": 0.2,
+      "gap within noise": true
+    },
+    {
+      "method": "Random Search",
+      "trials": 26,
+      "best design": "4 x 16, lr=0.005",
+      "recall": 0.9647058823529412,
+      "specificity": 0.9766081871345028,
+      "f1": 0.962926997379034,
+      "accuracy": 0.9721611721611723,
+      "roc_auc": 0.993498452012384,
+      "time (s)": 110.8,
+      "found the global best": true,
+      "recall gap (points)": 0.0,
+      "gap within noise": true
+    }
+  ],
+  "wdbc_finalists": [
+    {
+      "layers": 4,
+      "neurons": 16,
+      "lr": 0.005,
+      "recall (search)": 0.9647,
+      "recall": 0.9524,
+      "specificity": 0.9758,
+      "precision": 0.9604,
+      "f1": 0.9556,
+      "accuracy": 0.967,
+      "roc_auc": 0.9931,
+      "recall std": 0.0076
+    },
+    {
+      "layers": 4,
+      "neurons": 64,
+      "lr": 0.0001,
+      "recall (search)": 0.9627,
+      "recall": 0.9594,
+      "specificity": 0.9832,
+      "precision": 0.972,
+      "f1": 0.9653,
+      "accuracy": 0.9743,
+      "roc_auc": 0.9947,
+      "recall std": 0.007
+    },
+    {
+      "layers": 4,
+      "neurons": 128,
+      "lr": 0.005,
+      "recall (search)": 0.9627,
+      "recall": 0.9571,
+      "specificity": 0.9765,
+      "precision": 0.9618,
+      "f1": 0.9587,
+      "accuracy": 0.9692,
+      "roc_auc": 0.993,
+      "recall std": 0.0048
+    },
+    {
+      "layers": 2,
+      "neurons": 64,
+      "lr": 0.1,
+      "recall (search)": 0.9627,
+      "recall": 0.9606,
+      "specificity": 0.9702,
+      "precision": 0.9521,
+      "f1": 0.9557,
+      "accuracy": 0.9666,
+      "roc_auc": 0.9913,
+      "recall std": 0.0056
+    },
+    {
+      "layers": 4,
+      "neurons": 64,
+      "lr": 0.005,
+      "recall (search)": 0.9627,
+      "recall": 0.96,
+      "specificity": 0.9796,
+      "precision": 0.9668,
+      "f1": 0.9628,
+      "accuracy": 0.9723,
+      "roc_auc": 0.9943,
+      "recall std": 0.0046
+    }
+  ],
+  "wdbc_chosen": {
+    "design": [
+      2,
+      64,
+      0.1
+    ],
+    "stability": {
+      "recall": {
+        "mean": 0.9606,
+        "std": 0.0056,
+        "min": 0.9529,
+        "max": 0.9706
+      },
+      "specificity": {
+        "mean": 0.9702,
+        "std": 0.0065,
+        "min": 0.9579,
+        "max": 0.9789
+      },
+      "precision": {
+        "mean": 0.9521,
+        "std": 0.0102,
+        "min": 0.9333,
+        "max": 0.9657
+      },
+      "f1": {
+        "mean": 0.9557,
+        "std": 0.0063,
+        "min": 0.9447,
+        "max": 0.9623
+      },
+      "accuracy": {
+        "mean": 0.9666,
+        "std": 0.0048,
+        "min": 0.9582,
+        "max": 0.9714
+      },
+      "roc_auc": {
+        "mean": 0.9913,
+        "std": 0.0024,
+        "min": 0.9865,
+        "max": 0.9939
+      }
+    }
+  },
+  "wbcd_random100": {
+    "mean recall": 0.9681021142600088,
+    "worst recall": 0.9615384615384616,
+    "best recall": 0.9738191632928473,
+    "% of draws finding the global best": 23.0,
+    "% of draws within the noise level": 81.0
+  },
+  "wbcd_comparison": [
+    {
+      "method": "Grid Search",
+      "trials": 125,
+      "best design": "2 x 8, lr=0.001",
+      "recall": 0.9738191632928473,
+      "specificity": 0.9708920187793428,
+      "f1": 0.9607536852899166,
+      "accuracy": 0.9719488462607729,
+      "roc_auc": 0.9969854212997282,
+      "time (s)": 664.3,
+      "found the global best": true,
+      "recall gap (points)": 0.0,
+      "gap within noise": true
+    },
+    {
+      "method": "Taguchi",
+      "trials": 26,
+      "best design": "2 x 8, lr=0.001",
+      "recall": 0.9738191632928473,
+      "specificity": 0.9708920187793428,
+      "f1": 0.9607536852899166,
+      "accuracy": 0.9719488462607729,
+      "roc_auc": 0.9969854212997282,
+      "time (s)": 121.6,
+      "found the global best": true,
+      "recall gap (points)": 0.0,
+      "gap within noise": true
+    },
+    {
+      "method": "Random Search",
+      "trials": 26,
+      "best design": "5 x 8, lr=0.01",
+      "recall": 0.9685560053981105,
+      "specificity": 0.9615023474178404,
+      "f1": 0.9498538754390302,
+      "accuracy": 0.9640144564915207,
+      "roc_auc": 0.9890187730069122,
+      "time (s)": 127.0,
+      "found the global best": false,
+      "recall gap (points)": 0.53,
+      "gap within noise": true
+    }
+  ],
+  "wbcd_finalists": [
+    {
+      "layers": 2,
+      "neurons": 8,
+      "lr": 0.001,
+      "recall (search)": 0.9738,
+      "recall": 0.9654,
+      "specificity": 0.9755,
+      "precision": 0.9562,
+      "f1": 0.9603,
+      "accuracy": 0.972,
+      "roc_auc": 0.9961,
+      "recall std": 0.0057
+    },
+    {
+      "layers": 3,
+      "neurons": 8,
+      "lr": 0.001,
+      "recall (search)": 0.9721,
+      "recall": 0.9575,
+      "specificity": 0.9718,
+      "precision": 0.9494,
+      "f1": 0.9529,
+      "accuracy": 0.9669,
+      "roc_auc": 0.995,
+      "recall std": 0.0109
+    },
+    {
+      "layers": 5,
+      "neurons": 8,
+      "lr": 0.01,
+      "recall (search)": 0.9686,
+      "recall": 0.947,
+      "specificity": 0.969,
+      "precision": 0.9446,
+      "f1": 0.9448,
+      "accuracy": 0.9614,
+      "roc_auc": 0.9916,
+      "recall std": 0.0098
+    },
+    {
+      "layers": 1,
+      "neurons": 64,
+      "lr": 0.0001,
+      "recall (search)": 0.9668,
+      "recall": 0.9633,
+      "specificity": 0.9769,
+      "precision": 0.9589,
+      "f1": 0.9605,
+      "accuracy": 0.9722,
+      "roc_auc": 0.9965,
+      "recall std": 0.0055
+    },
+    {
+      "layers": 5,
+      "neurons": 8,
+      "lr": 0.1,
+      "recall (search)": 0.9668,
+      "recall": 0.9617,
+      "specificity": 0.9662,
+      "precision": 0.9405,
+      "f1": 0.9502,
+      "accuracy": 0.9647,
+      "roc_auc": 0.9881,
+      "recall std": 0.0129
+    }
+  ],
+  "wbcd_chosen": {
+    "design": [
+      2,
+      8,
+      0.001
+    ],
+    "stability": {
+      "recall": {
+        "mean": 0.9654,
+        "std": 0.0057,
+        "min": 0.958,
+        "max": 0.9738
+      },
+      "specificity": {
+        "mean": 0.9755,
+        "std": 0.003,
+        "min": 0.9718,
+        "max": 0.9803
+      },
+      "precision": {
+        "mean": 0.9562,
+        "std": 0.0049,
+        "min": 0.9499,
+        "max": 0.964
+      },
+      "f1": {
+        "mean": 0.9603,
+        "std": 0.003,
+        "min": 0.9557,
+        "max": 0.9664
+      },
+      "accuracy": {
+        "mean": 0.972,
+        "std": 0.0021,
+        "min": 0.9689,
+        "max": 0.9762
+      },
+      "roc_auc": {
+        "mean": 0.9961,
+        "std": 0.0005,
+        "min": 0.9953,
+        "max": 0.9967
+      }
+    }
+  }
+}
