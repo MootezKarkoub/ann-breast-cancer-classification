@@ -27,7 +27,7 @@ Main goal: **recall of at least 97%** (catch the cancers), with specificity of a
 │   ├── figures/               every figure and the summary .json of each phase
 │   ├── models/                trained models, all trial scores, chosen thresholds
 │   └── deployment/            predictor bundles, prediction code, Streamlit app
-└── docs/                      the GitHub Pages site (landing page, app, CRISP-DM walkthrough, IEEE article and full report PDFs)
+└── docs/                      the GitHub Pages site (home page, app, CRISP-DM walkthrough, PDF viewer, article and report)
 ```
 
 ## How to run
