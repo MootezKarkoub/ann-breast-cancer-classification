@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Document viewer</title>
+<style>
+:root{--red:#C90C0F;--red-dk:#9E0A0C;--ink:#1D1D1B;--g1:#4A4A48;--g2:#7A7978;--g3:#BDBCBC;--g4:#E4E3E3;--g5:#F4F4F3}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font:14px/1.4 Raleway,"Segoe UI","Helvetica Neue",Arial,sans-serif;background:#5c5c5a;color:var(--ink);display:flex;flex-direction:column}
+.bar{background:var(--ink);color:#fff;display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:3px solid var(--red);flex-wrap:wrap}
+.bar img{height:30px;background:#fff;padding:3px 6px}
+.title{font-weight:700;font-size:14.5px;margin:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw}
+.spacer{flex:1}
+.grp{display:flex;align-items:center;gap:0;border:1px solid #4a4a48}
+.grp>*+*{border-left:1px solid #4a4a48}
+button,select,.btn{background:none;border:0;color:#fff;font:inherit;font-size:13.5px;padding:6px 11px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;height:32px}
+button:hover,.btn:hover,select:hover{background:#333331}
+button:disabled{opacity:.4;cursor:default;background:none}
+select{appearance:none;-webkit-appearance:none;text-align:center;padding:6px 8px}
+select option{color:var(--ink)}
+button.on{background:var(--red)}
+.btn.primary{background:var(--red)}
+.btn.primary:hover{background:var(--red-dk)}
+.pg{font-variant-numeric:tabular-nums;color:var(--g3);padding:0 10px;white-space:nowrap}
+.pg input{width:42px;background:#fff;color:var(--ink);border:0;font:inherit;text-align:center;padding:3px 2px}
+#view{flex:1;overflow:auto;position:relative}
+#pages{display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px 0 40px;min-width:min-content}
+.page{background:#fff;position:relative;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.page canvas{display:block;width:100%;height:100%}
+#msg{color:#fff;text-align:center;padding:60px 20px;font-size:15px}
+#msg a{color:#fff}
+svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:square}
+@media (max-width:760px){.title,.hide-sm{display:none}.bar{gap:4px;padding:6px 6px}button,select,.btn{padding:6px 8px}}
+@media (max-width:520px){.lbl{display:none}}
+@media print{body>*{display:none!important}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="btn" id="back" href="index.html" title="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span class="lbl">Back</span></a>
+  <img src="esprit_logo.svg" alt="ESPRIT" class="hide-sm">
+  <span class="title" id="title">Document</span>
+  <span class="spacer"></span>
+  <span class="pg hide-sm"><input id="pgIn" type="text" inputmode="numeric" value="1" aria-label="Page"> / <span id="pgN">-</span></span>
+  <div class="grp">
+    <button id="zOut" title="Zoom out (Ctrl -)"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <select id="zSel" title="Zoom">
+      <option value="page">Whole page</option>
+      <option value="0.5">50%</option><option value="0.75">75%</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option><option value="3">300%</option>
+      <option value="custom" hidden></option>
+    </select>
+    <button id="zIn" title="Zoom in (Ctrl +)"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+  </div>
+  <button id="fit" class="on" title="Fill the page width">Fit width</button>
+  <a class="btn" id="save" download title="Save the PDF"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="lbl">Save</span></a>
+  <button id="print" class="btn primary" title="Print"><svg viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H4v-8h16v8h-3M7 14h10v6H7z"/></svg><span class="lbl">Print</span></button>
+</div>
+<div id="view"><div id="msg">Loading the document...</div><div id="pages"></div></div>
+
+<script type="module">
+import * as pdfjsLib from "./lib/pdfjs/pdf.min.mjs";
+pdfjsLib.GlobalWorkerOptions.workerSrc = "./lib/pdfjs/pdf.worker.min.mjs";
+
+const DOCS = {
+  "reports/ANN_Breast_Cancer_IEEE.pdf": "IEEE article: ANN for breast cancer classification",
+  "reports/ANN_Full_Project_Report.pdf": "Full project report"
+};
+const $ = id => document.getElementById(id);
+const file = new URLSearchParams(location.search).get("file") || "reports/ANN_Full_Project_Report.pdf";
+const view = $("view"), pagesEl = $("pages"), msg = $("msg");
+
+if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) {
+  $("back").addEventListener("click", e => { e.preventDefault(); history.back(); });
+}
+if (!DOCS[file]) { msg.innerHTML = 'This document is not available. <a href="index.html">Back to the project home</a>'; throw new Error("unknown file"); }
+document.title = DOCS[file]; $("title").textContent = DOCS[file];
+$("save").href = file; $("save").setAttribute("download", file.split("/").pop());
+
+let pdf, sizes = [], scale = 1, mode = "fit", rendered = new Map(), observer;
+const STEPS = [0.25, 0.33, 0.5, 0.67, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4];
+const GAP = 40;
+
+function fitScale(m) {
+  const w = view.clientWidth - GAP, h = view.clientHeight - 36, p = sizes[0];
+  return m === "page" ? Math.min(w / p.w, h / p.h) : w / p.w;
+}
+function syncUI() {
+  $("fit").classList.toggle("on", mode === "fit");
+  const sel = $("zSel"), opt = [...sel.options].find(o => o.value === mode || (mode === "custom" && +o.value === scale));
+  if (opt) sel.value = opt.value; else { const c = sel.querySelector('[value=custom]'); c.textContent = Math.round(scale * 100) + "%"; sel.value = "custom"; }
+  if (mode === "page") sel.value = "page";
+}
+function setScale(s, m, keepPage = true) {
+  const top = view.scrollTop / (pagesEl.scrollHeight || 1);
+  mode = m; scale = Math.max(0.25, Math.min(4, s));
+  sizes.forEach((p, i) => { const d = pagesEl.children[i]; d.style.width = Math.floor(p.w * scale) + "px"; d.style.height = Math.floor(p.h * scale) + "px"; });
+  rendered.forEach((v, i) => { if (v.scale !== scale) { v.task && v.task.cancel(); rendered.delete(i); } });
+  if (keepPage) view.scrollTop = top * pagesEl.scrollHeight;
+  syncUI(); renderVisible();
+}
+async function renderPage(i) {
+  if (rendered.has(i) && rendered.get(i).scale === scale) return;
+  const d = pagesEl.children[i], page = await pdf.getPage(i + 1), dpr = window.devicePixelRatio || 1;
+  const vp = page.getViewport({ scale: scale * dpr });
+  const c = document.createElement("canvas"); c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+  const entry = { scale }; rendered.set(i, entry);
+  entry.task = page.render({ canvasContext: c.getContext("2d"), viewport: vp });
+  try { await entry.task.promise; } catch (e) { return; }
+  if (rendered.get(i) !== entry) return;
+  d.replaceChildren(c);
+}
+function renderVisible() {
+  const vt = view.scrollTop - view.clientHeight, vb = view.scrollTop + 2 * view.clientHeight;
+  [...pagesEl.children].forEach((d, i) => { const t = d.offsetTop, b = t + d.offsetHeight; if (b > vt && t < vb) renderPage(i); });
+  let cur = 1; const mid = view.scrollTop + view.clientHeight / 3;
+  [...pagesEl.children].forEach((d, i) => { if (d.offsetTop <= mid) cur = i + 1; });
+  if (document.activeElement !== $("pgIn")) $("pgIn").value = cur;
+}
+function step(dir) {
+  const s = dir > 0 ? STEPS.find(v => v > scale + 0.001) : [...STEPS].reverse().find(v => v < scale - 0.001);
+  if (s) setScale(s, "custom");
+}
+
+try {
+  pdf = await pdfjsLib.getDocument({ url: file }).promise;
+  for (let i = 1; i <= pdf.numPages; i++) { const vp = (await pdf.getPage(i)).getViewport({ scale: 1 }); sizes.push({ w: vp.width, h: vp.height }); const d = document.createElement("div"); d.className = "page"; pagesEl.appendChild(d); }
+  msg.remove(); $("pgN").textContent = pdf.numPages;
+  setScale(fitScale("fit"), "fit", false);
+} catch (e) {
+  msg.innerHTML = 'The document could not be shown here. <a href="' + file + '">Open the PDF directly</a>';
+}
+
+let raf; view.addEventListener("scroll", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(renderVisible); });
+window.addEventListener("resize", () => { if (mode === "fit" || mode === "page") setScale(fitScale(mode), mode); });
+$("zIn").onclick = () => step(1); $("zOut").onclick = () => step(-1);
+$("fit").onclick = () => setScale(fitScale("fit"), "fit");
+$("zSel").onchange = e => { const v = e.target.value; if (v === "page") setScale(fitScale(v), v); else if (v !== "custom") setScale(+v, "custom"); };
+$("pgIn").addEventListener("change", e => { const n = Math.max(1, Math.min(pdf.numPages, parseInt(e.target.value) || 1)); pagesEl.children[n - 1].scrollIntoView(); e.target.blur(); });
+view.addEventListener("wheel", e => { if (e.ctrlKey) { e.preventDefault(); step(e.deltaY < 0 ? 1 : -1); } }, { passive: false });
+window.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && (e.key === "+" || e.key === "=")) { e.preventDefault(); step(1); }
+  else if ((e.ctrlKey || e.metaKey) && e.key === "-") { e.preventDefault(); step(-1); }
+  else if ((e.ctrlKey || e.metaKey) && e.key === "0") { e.preventDefault(); setScale(fitScale("fit"), "fit"); }
+  else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "p") { e.preventDefault(); printDoc(); }
+});
+
+function printDoc() {
+  const old = document.getElementById("printFrame"); if (old) old.remove();
+  const f = document.createElement("iframe"); f.id = "printFrame";
+  f.style.cssText = "position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0";
+  f.src = file;
+  f.onload = () => { setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { window.open(file, "_blank"); } }, 300); };
+  document.body.appendChild(f);
+}
+$("print").onclick = printDoc;
+</script>
+</body>
+</html>
