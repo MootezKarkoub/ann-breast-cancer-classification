@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project 1: ANN for Breast Cancer Classification, the CRISP-DM journey</title>
+<style>
+:root{--red:#C90C0F;--red-dk:#9E0A0C;--red2:#E08486;--red3:#FBEDED;--ink:#1D1D1B;--dark:#1D1D1B;--g1:#4A4A48;--grey:#7A7978;--g3:#BDBCBC;--light:#E4E3E3;--g5:#F4F4F3;--bg:#F4F4F3;--card:#fff;--ok:#3F3F3D}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 Raleway,"Segoe UI","Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:var(--red)}
+.brand{background:#fff;border-bottom:1px solid var(--light)}
+.brand .in{max-width:1100px;margin:0 auto;padding:14px 18px;display:flex;align-items:center;gap:22px}
+.brand img{height:52px;display:block}
+.brand .sep{width:1px;align-self:stretch;background:var(--light)}
+.brand .course{font-size:13px;color:var(--grey);line-height:1.35}
+.brand .course b{display:block;color:var(--ink);font-size:14.5px}
+.brand .spacer{flex:1}
+.brand .back{font-size:13.5px;text-decoration:none;border:1px solid var(--g3);color:var(--ink);padding:6px 12px}
+.brand .back:hover{border-color:var(--ink)}
+header.hero{background:var(--ink);color:#fff;padding:30px 18px 26px}
+.hero .in{max-width:1100px;margin:0 auto}
+.hero h1{margin:0 0 6px;font-size:27px;line-height:1.25}
+.hero h1 span{color:var(--red)}
+.hero p{margin:0;max-width:780px;color:var(--g3);font-size:14.5px}
+nav.top{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--light);display:flex;gap:0 22px;justify-content:center;flex-wrap:wrap;padding:0 12px}
+nav.top a{text-decoration:none;color:var(--g1);font-size:14px;font-weight:600;padding:11px 2px 9px;border-bottom:3px solid transparent}
+nav.top a:hover{color:var(--ink)}
+nav.top a.active{color:var(--ink);border-bottom-color:var(--red)}
+main{max-width:1100px;margin:0 auto;padding:24px 18px 70px}
+section.phase{margin:44px 0;scroll-margin-top:60px}
+.phase-head{display:flex;align-items:center;gap:14px;margin-bottom:8px;border-bottom:1px solid var(--light);padding-bottom:10px}
+.badge{width:42px;height:42px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.15rem;flex-shrink:0}
+.badge.next{background:var(--g3)}
+.phase-head h2{margin:0;font-size:1.5rem}
+.status{font-size:11px;padding:2px 8px;border:1px solid var(--g3);color:var(--g1);font-weight:700;text-transform:uppercase;letter-spacing:.8px;margin-left:6px}
+.status.todo{color:var(--grey)}
+.lead{color:var(--g1);margin:8px 0 18px;max-width:850px}
+.card{background:var(--card);border:1px solid var(--light);border-top:3px solid var(--ink);padding:18px 22px;margin:16px 0}
+.card h3{margin:0 0 10px;color:var(--ink);font-size:1.08rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:800px){.grid2,.grid3,.grid4{grid-template-columns:1fr}.brand .course{display:none}}
+.stat{background:#fff;border:1px solid var(--light);border-left:4px solid var(--red);padding:14px 16px}
+.stat b{display:block;font-size:1.7rem;color:var(--ink)}
+.stat span{font-size:.85rem;color:var(--grey)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th{background:var(--g5);color:var(--ink);text-align:left;padding:7px 9px;font-weight:700;border-bottom:2px solid var(--ink)}
+td{padding:7px 9px;border-bottom:1px solid var(--light)}
+tr.hl td{background:var(--red3);font-weight:600}
+tbody tr:hover td{background:var(--g5)}
+.tabs{display:inline-flex;border:1px solid var(--g3);margin:4px 0 12px}
+.tabs button{border:0;background:#fff;padding:6px 14px;cursor:pointer;font:inherit;font-size:.88rem;color:var(--g1)}
+.tabs button+button{border-left:1px solid var(--g3)}
+.tabs button.on{background:var(--red);color:#fff}
+.btn{border:1px solid var(--g3);background:#fff;color:var(--ink);padding:6px 12px;cursor:pointer;font:inherit;font-size:.88rem;margin:2px}
+.btn:hover{border-color:var(--ink)}
+.btn.on{background:var(--red);border-color:var(--red);color:#fff}
+.term{border-bottom:1px dashed var(--red);cursor:help}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;padding:9px 12px;font-size:.83rem;max-width:300px;z-index:100;opacity:0;transition:opacity .12s;line-height:1.4;border-left:3px solid var(--red)}
+#tip b{color:#fff}
+.note{font-size:.85rem;color:var(--grey)}
+.callout{border-left:4px solid var(--red);background:var(--g5);padding:10px 14px;margin:12px 0;font-size:.93rem}
+.callout.grey{border-color:var(--g1)}
+#cycle{display:block;margin:0 auto;max-width:520px;width:100%}
+#cycle .seg{cursor:pointer}
+#cycle .seg:hover{opacity:.85}
+.cycle-wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:center}
+@media(max-width:800px){.cycle-wrap{grid-template-columns:1fr}}
+#cycleInfo h3{margin-top:0}
+.bar{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:.86rem}
+.bar .lab{width:190px;text-align:right;color:var(--g1);flex-shrink:0}
+.bar .track{flex:1;background:var(--g5);height:20px;position:relative;cursor:default}
+.bar .fill{height:100%;background:var(--red);transition:width .5s}
+.bar .val{width:48px;font-weight:600}
+.stepper{display:flex;gap:0;flex-wrap:wrap;margin-bottom:10px;border:1px solid var(--g3)}
+.stepper button{flex:1;min-width:130px;border:0;padding:10px;background:#fff;cursor:pointer;font:inherit;font-weight:600;color:var(--g1)}
+.stepper button+button{border-left:1px solid var(--g3)}
+.stepper button.on{background:var(--red);color:#fff}
+.stepbody{min-height:170px}
+.boards{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.board{text-align:center}
+.board h4{margin:0 0 6px;font-size:.9rem}
+.cells{display:grid;grid-template-columns:repeat(5,34px);gap:3px}
+.cell{width:34px;height:34px;cursor:pointer;font-size:.62rem;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;position:relative;transition:transform .1s}
+.cell:hover{transform:scale(1.15);z-index:3;outline:1px solid var(--ink)}
+.cell.dim{opacity:.18}
+.cell.mark::after{content:"";position:absolute;inset:-3px;border:2.5px solid var(--ink)}
+.cell.sel{outline:3px solid #ffb300;outline-offset:2px}
+.axislab{font-size:.7rem;color:var(--grey)}
+.legend{display:flex;gap:6px;align-items:center;font-size:.78rem;color:var(--grey);justify-content:center;margin-top:10px}
+.legend .grad{width:180px;height:10px;background:linear-gradient(90deg,#fde0dd,#C90C0F,#4a0000)}
+.cvrow{display:flex;gap:4px;margin:4px 0;align-items:center}
+.cvrow .lbl{width:70px;font-size:.8rem;color:var(--g1)}
+.fold{flex:1;height:28px;background:var(--light);display:flex;align-items:center;justify-content:center;font-size:.72rem;color:var(--g1);transition:background .3s}
+.fold.test{background:var(--red);color:#fff;font-weight:600}
+.scores{display:grid;grid-template-columns:90px repeat(5,1fr);gap:4px;margin-top:10px;font-size:.85rem}
+.scores div{padding:6px;text-align:center}
+.scores .h{font-weight:600;color:var(--g1);background:none}
+.scores .s{background:var(--red3);cursor:default}
+.scores .s:hover{outline:1px solid var(--ink)}
+.scores .s.dimmed{opacity:.25}
+.avg{font-size:1.3rem;font-weight:700;color:var(--red)}
+.dots{display:grid;grid-template-columns:repeat(25,14px);gap:4px}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--light)}
+.dot.hit{background:var(--red)}
+svg text{font-family:inherit}
+.small{font-size:.8rem}
+.net-node{transition:r .15s}
+footer{border-top:3px solid var(--red);background:#fff;color:var(--grey);font-size:13px}
+footer .in{max-width:1100px;margin:0 auto;padding:16px 18px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
+footer img{height:30px}
+.pill{display:inline-block;padding:1px 8px;font-size:.75rem;font-weight:600;background:var(--light);margin-right:4px}
+.pill.r{background:var(--red);color:#fff}
+.pill.g{background:var(--g1);color:#fff}
+.pill.y{background:#ffb300;color:#222}
+</style>
+</head>
+<body>
+<div id="tip"></div>
+<div class="brand"><div class="in">
+  <img src="esprit_logo.svg" alt="ESPRIT">
+  <div class="sep"></div>
+  <div class="course"><b>Machine Learning, Project 1</b>ESPRIT School of Engineering, class 4IET-I4</div>
+  <div class="spacer"></div>
+  <a class="back" href="index.html">Project home</a>
+</div></div>
+<header class="hero"><div class="in">
+  <h1>Artificial Neural Networks for <span>Breast Cancer</span> Classification</h1>
+  <p>Project 1, step by step through the 6 phases of CRISP-DM. Hover over anything with a dashed underline, any square, bar or point to see more. Click the phases, tabs and buttons to explore.</p>
+</div></header>
+<nav class="top" id="nav">
+  <a href="#overview">Overview</a><a href="#p1">1 Business</a><a href="#p2">2 Data</a><a href="#p3">3 Preparation</a><a href="#p4">4 Modeling</a><a href="#p5">5 Evaluation</a><a href="#p6">6 Deployment</a>
+</nav>
+<main>
+
+<!-- OVERVIEW -->
+<section class="phase" id="overview">
+  <div class="cycle-wrap">
+    <svg id="cycle" viewBox="0 0 400 400"></svg>
+    <div class="card" id="cycleInfo"></div>
+  </div>
+  <div class="grid4" style="margin-top:14px">
+    <div class="stat"><b>2</b><span>datasets (WDBC, WBCD)</span></div>
+    <div class="stat"><b>125</b><span>network designs compared</span></div>
+    <div class="stat"><b>3</b><span>search methods (Grid, Taguchi, Random)</span></div>
+    <div class="stat"><b>2,125</b><span>trainings per dataset</span></div>
+  </div>
+</section>
+
+<!-- PHASE 1 -->
+<section class="phase" id="p1">
+  <div class="phase-head"><div class="badge">1</div><h2>Business Understanding</h2><span class="status">done</span></div>
+  <p class="lead">Doctors examine a small sample of a breast mass taken with a needle (<span class="term" data-t="Fine Needle Aspiration: a thin needle takes a few cells from the breast mass; they are examined under a microscope.">FNA</span>) to decide if the tumor is <b>benign</b> or <b>malignant</b>. Our goal is a model that gives a fast, objective second opinion. It supports the doctor; it does not replace them.</p>
+  <div class="grid2">
+    <div class="card"><h3>The key idea: errors don't cost the same</h3>
+      <div class="grid2" style="gap:10px">
+        <div class="callout" data-t="The patient has cancer, the model says benign. The patient may go home without treatment."><b>Missed cancer</b> (false negative)<br>can cost a life</div>
+        <div class="callout grey" data-t="The patient is healthy, the model says cancer. Leads to extra tests, stress, but no lasting harm."><b>False alarm</b> (false positive)<br>leads to an extra test</div>
+      </div>
+      <p class="note">So the main metric is <span class="term" data-t="Recall = share of real cancers that the model catches = TP / (TP + FN).">recall</span>, not plain accuracy.</p>
+    </div>
+    <div class="card"><h3>Success criteria</h3>
+      <table><thead><tr><th>Metric</th><th>Our target</th><th>Article</th></tr></thead><tbody>
+      <tr data-t="Share of real cancers the model catches."><td>Recall</td><td>≥ 97%</td><td>99.1%</td></tr>
+      <tr data-t="Share of benign tumors correctly left alone."><td>Specificity</td><td>≥ 96%</td><td>98.4%</td></tr>
+      <tr data-t="Balance between catching cancers and avoiding false alarms."><td>F1-score</td><td>≥ 97%</td><td>98.8%</td></tr>
+      <tr data-t="Share of all predictions that are correct."><td>Accuracy</td><td>≥ 97%</td><td>98.8%</td></tr>
+      <tr data-t="Average accuracy over 10 tests, with low variation."><td>10-fold CV accuracy</td><td>≥ 96%</td><td>98.7%</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+  <div class="card"><h3>Reference article vs our project</h3>
+    <div class="tabs" id="artTabs"><button class="on" data-v="0">Limit of the article</button><button data-v="1">How we improve it</button></div>
+    <div id="artList" class="grid3"></div>
+  </div>
+  <div class="card"><h3>Business objectives → data science objectives</h3>
+    <div class="grid4" id="bodso"></div>
+  </div>
+</section>
+
+<!-- PHASE 2 -->
+<section class="phase" id="p2">
+  <div class="phase-head"><div class="badge">2</div><h2>Data Understanding</h2><span class="status">done</span></div>
+  <p class="lead">Get to know the data before touching it: size, missing values, class balance, scales, outliers and which features are linked to the diagnosis.</p>
+  <div class="tabs" id="duTabs"><button class="on" data-v="wdbc">WDBC (main)</button><button data-v="wbcd">WBCD (second)</button></div>
+  <div class="grid4" id="duStats"></div>
+  <div class="grid2">
+    <div class="card"><h3>Class balance</h3><div id="duBalance"></div><p class="note" id="duBalNote"></p></div>
+    <div class="card"><h3>Features most linked to malignancy</h3><div id="duCorr"></div><p class="note">Correlation with the diagnosis (1 = perfectly linked). Hover a bar.</p></div>
+  </div>
+  <div class="card"><h3>What we found, and what it means for preparation</h3><table><thead><tr><th>Finding</th><th>Action in phase 3</th></tr></thead><tbody id="duFind"></tbody></table></div>
+</section>
+
+<!-- PHASE 3 -->
+<section class="phase" id="p3">
+  <div class="phase-head"><div class="badge">3</div><h2>Data Preparation</h2><span class="status">done</span></div>
+  <p class="lead">Turn the raw data into clean data, with one rule above all: <b>no data leakage</b>. The test set is put aside first and never used for any decision. Click each step.</p>
+  <div class="card">
+    <div class="stepper" id="prepSteps"></div>
+    <div class="stepbody" id="prepBody"></div>
+  </div>
+</section>
+
+<!-- PHASE 4 -->
+<section class="phase" id="p4">
+  <div class="phase-head"><div class="badge">4</div><h2>Modeling</h2><span class="status">done</span></div>
+  <p class="lead">Find the best neural network design, and compare three ways of searching for it, under exactly the same conditions.</p>
+
+  <div class="card"><h3>4.1 The network</h3>
+    <div class="grid2">
+      <svg id="net" viewBox="0 0 460 260" style="width:100%"></svg>
+      <div><table><thead><tr><th>Fixed setting</th><th>Value</th></tr></thead><tbody>
+        <tr data-t="scikit-learn's neural network for classification, glued to the scaler in a Pipeline so the scaler is refitted in every fold."><td>Model</td><td>MLPClassifier in a Pipeline</td></tr>
+        <tr data-t="ReLU: negative → 0, positive unchanged (hidden layers). Sigmoid: turns the output into a probability 0–1."><td>Activations</td><td>ReLU / sigmoid</td></tr>
+        <tr data-t="The method that adjusts the connections. Adapts the step for each connection."><td>Optimizer</td><td>Adam</td></tr>
+        <tr data-t="Epoch = one pass over all learning patients. Stops early when the error improves by less than 0.0001 for 10 epochs."><td>Epochs</td><td>max 1000, stop after 10 without progress</td></tr>
+        <tr data-t="Small penalty on strong connections, against memorizing the training patients."><td>L2 penalty</td><td>0.0001</td></tr>
+        <tr data-t="Probability above the threshold → malignant. Tuned in phase 5 on the training set: 0.40 for WBCD, 0.5 kept for WDBC."><td>Decision threshold</td><td>0.5 (tuned in phase 5)</td></tr>
+      </tbody></table>
+      <p class="note">Hover the neurons on the left, and the rows of the table.</p></div>
+    </div>
+  </div>
+
+  <div class="card"><h3>4.2 How the network learns: real training curves</h3>
+    <div class="grid2">
+      <svg id="curves" viewBox="0 0 460 250" style="width:100%"></svg>
+      <div>
+        <p>Each epoch the network <b>guesses</b>, <b>checks</b> its error and <b>adjusts</b> its connections. The <span class="term" data-t="How big each adjustment is. Too small: very slow. Too big for a big network: unstable.">learning rate</span> sets the size of the adjustments.</p>
+        <div id="curveBtns"></div>
+        <p class="note">Click a line name to highlight it; hover a line to read the error at that epoch. The vertical scale is logarithmic.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card"><h3>4.3 The 125 designs: hover any square</h3>
+    <p>3 settings × 5 values = <b>125 designs</b>. Each square is one design; its color is its mean recall over 15 trainings (5 folds × 3 seeds). <b>Hover</b> for details, <b>click</b> to open it in the cross-validation explorer below.</p>
+    <div><span class="tabs" id="gDs"><button class="on" data-v="wdbc">WDBC</button><button data-v="wbcd">WBCD</button></span>
+    &nbsp;<span class="tabs" id="gMethod"><button class="on" data-v="all">Grid (all 125)</button><button data-v="tag">Taguchi (25+1)</button><button data-v="rand">Random (26)</button><button data-v="fin">Top 5 finalists</button></span></div>
+    <div class="boards" id="boards"></div>
+    <p class="axislab" style="text-align:center;margin:8px 0 0">In each board: rows = neurons per layer (8 at the top → 128 at the bottom) · columns = learning rate (0.0001 on the left → 0.1 on the right)</p>
+    <div class="legend"><span id="lgMin"></span><div class="grad"></div><span id="lgMax"></span><span style="margin-left:14px">black frame = chosen design</span></div>
+    <p class="note" id="gNote"></p>
+  </div>
+
+  <div class="card" id="cvCard"><h3>4.4 Inside one design: the fair test (cross-validation)</h3>
+    <p id="cvTitle"></p>
+    <div class="grid2">
+      <div>
+        <div class="cvrow"><span class="lbl"></span><div class="fold" style="background:none">455 learning patients → 5 parts of 91</div></div>
+        <div id="cvRows"></div>
+        <div style="margin-top:8px"><button class="btn" id="cvPlay">▶ Play the 5 rounds</button></div>
+      </div>
+      <div>
+        <div class="scores" id="cvScores"></div>
+        <p>Average of the 15 scores: <span class="avg" id="cvAvg"></span></p>
+        <p class="note" id="cvNote"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card"><h3>4.5 Taguchi: which setting matters most?</h3>
+    <p>Taguchi tests 25 balanced designs (<span class="term" data-t="L25 orthogonal array: row (i, j) uses levels i, j and (i+j) mod 5. Each level appears 5 times, each pair of levels exactly once.">L25 array</span>), computes a <span class="term" data-t="Signal-to-noise ratio, larger-is-better: −10·log10(mean(1/y²)). High when recall is high AND stable.">signal-to-noise ratio</span> for each, and averages it per level. The bigger the swing of a line, the more that setting matters.</p>
+    <span class="tabs" id="tDs"><button class="on" data-v="wdbc">WDBC</button><button data-v="wbcd">WBCD</button></span>
+    <svg id="effects" viewBox="0 0 900 230" style="width:100%"></svg>
+    <p class="note" id="tNote"></p>
+  </div>
+
+  <div class="card"><h3>4.6 Comparing the 3 methods</h3>
+    <span class="tabs" id="cDs"><button class="on" data-v="wdbc">WDBC</button><button data-v="wbcd">WBCD</button></span>
+    <table><thead><tr><th>Method</th><th>Trials</th><th>Best design found</th><th>Recall</th><th>Specificity</th><th>F1</th><th>Time</th><th>Gap to best</th></tr></thead><tbody id="cmpBody"></tbody></table>
+    <div class="grid2" style="margin-top:14px">
+      <div><h4 style="margin:6px 0">Random Search repeated 100 times</h4><div class="dots" id="dots"></div><p class="note" id="dotNote"></p></div>
+      <div id="r100"></div>
+    </div>
+  </div>
+
+  <div class="card"><h3>4.7 Picking the winner fairly (the winner's curse)</h3>
+    <p>The top score among 125 is partly luck. The 5 best designs took a <b>second test with 10 new seeds</b> (50 trainings each). Hover the points.</p>
+    <span class="tabs" id="wDs"><button class="on" data-v="wdbc">WDBC</button><button data-v="wbcd">WBCD</button></span>
+    <svg id="curse" viewBox="0 0 760 250" style="width:100%"></svg>
+  </div>
+
+  <div class="card"><h3>4.8 The chosen models</h3>
+    <div class="grid2" id="finalCards"></div>
+    <div class="callout">Specificity is above target on both datasets. Recall is just below 97% with the default threshold of 0.5. <b>Phase 5 result:</b> lowering the threshold closed the gap for WBCD (0.40), not for WDBC, whose network is overconfident. <a href="#p5">See the evaluation →</a></div>
+  </div>
+</section>
+
+<!-- PHASE 5 -->
+<section class="phase" id="p5">
+  <div class="phase-head"><div class="badge">5</div><h2>Evaluation</h2><span class="status">done</span></div>
+  <p class="lead">How good are the chosen models really? Every decision is made with the <b>training set</b>; the test set is opened <b>once</b>, at the very end, only to report the results.</p>
+  <div class="stepper" id="evFlow" style="cursor:default"></div>
+  <div class="grid4" id="evStats"></div>
+
+  <div class="card"><h3>5.1 Moving the decision line (threshold)</h3>
+    <p>The network gives a <span class="term" data-t="A number between 0 and 1. Above the threshold, the patient is called malignant.">probability of malignancy</span>; the threshold decides where "malignant" starts. <b>Drag the slider.</b> The scores are <span class="term" data-t="Each training patient is scored by the fold model that did NOT learn from it (5 folds), repeated with 10 seeds and averaged. Training set only, so choosing with it is allowed.">out-of-fold on the training set</span>, so choosing with them is allowed.</p>
+    <span class="tabs" id="thDs"><button class="on" data-v="wbcd">WBCD</button><button data-v="wdbc">WDBC</button></span>
+    <div class="grid2">
+      <svg id="thChart" viewBox="0 0 520 300" style="width:100%"></svg>
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><b>Threshold</b><input type="range" id="thSlider" min="0.05" max="0.95" step="0.05" value="0.5" style="flex:1;accent-color:#C90C0F"><span id="thVal" class="avg">0.50</span></div>
+        <div id="thBars"></div>
+        <div id="thMsg" class="callout"></div>
+        <button class="btn" id="thChosen">Jump to the chosen threshold</button> <button class="btn" id="thDefault">Back to 0.50</button>
+      </div>
+    </div>
+    <div class="callout grey" id="thRule"><b>Rule, fixed before the test:</b> take the <b>highest</b> threshold with recall ≥ 97% and specificity ≥ 96% (the target with the fewest false alarms). If none reaches both, keep the default 0.5.</div>
+  </div>
+
+  <div class="card"><h3>5.2 Why the WDBC line barely moves: how sure is each network?</h3>
+    <p>A threshold can only change a prediction whose probability lies between the old and the new line. Hover the bars.</p>
+    <div class="grid2" id="confBox"></div>
+  </div>
+
+  <div class="card"><h3>5.3 Is it stable? 10-fold cross-validation (training set)</h3>
+    <p>A new split of the training set into <b>10 parts</b>, repeated with 3 seeds: 30 trainings per dataset, at the chosen threshold. The success criteria ask for a 10-fold accuracy ≥ 96%.</p>
+    <div class="grid2" id="cvBox"></div>
+    <p class="note">Bars start at 85%. Dashed line = target. Hover a bar for the spread.</p>
+  </div>
+
+  <div class="card"><h3>5.4 The final exam: the test set, opened once</h3>
+    <p>Everything is frozen (design, final model, threshold). Each dot is <b>one test patient</b> the model never saw, placed by its probability. Hover a dot; hover the confusion matrix.</p>
+    <span class="tabs" id="teDs"><button class="on" data-v="wbcd">WBCD</button><button data-v="wdbc">WDBC</button></span>
+    <div class="grid2" style="grid-template-columns:1fr 1.6fr">
+      <div><div id="cmBox"></div><div id="teScores" style="margin-top:10px"></div></div>
+      <div><svg id="strip" viewBox="0 0 560 250" style="width:100%"></svg><p class="note" id="teNote"></p></div>
+    </div>
+  </div>
+
+  <div class="card"><h3>5.5 Against the article, on equal terms</h3>
+    <p>The article's numbers were measured with a different, unclear validation. To compare like with like, we ran <b>the article's own network</b> (1 hidden layer × 15 neurons) through <b>exactly our protocol</b>. Hover the bars.</p>
+    <span class="tabs" id="arDs"><button class="on" data-v="wdbc">WDBC</button><button data-v="wbcd">WBCD</button></span>
+    <svg id="artChart" viewBox="0 0 760 210" style="width:100%"></svg>
+    <p class="note" id="arNote"></p>
+  </div>
+
+  <div class="card"><h3>5.6 Success criteria: met or not?</h3>
+    <table><thead><tr><th>Dataset</th><th>Criterion</th><th>Target</th><th>10-fold CV</th><th>Test</th><th>Met in CV</th><th>Met on test</th></tr></thead><tbody id="critBody"></tbody></table>
+    <p class="note">At the chosen threshold. Hover a row. One test patient moves recall by about 2 points, so small test misses are within one patient.</p>
+  </div>
+
+  <div class="card"><h3>5.7 Looking inside: what does the model rely on?</h3>
+    <p><span class="term" data-t="Shuffle one measurement across the test patients (this breaks its link with the diagnosis) and measure how much the ROC AUC drops. Repeated 30 times.">Permutation importance</span>: the bigger the drop when a measurement is scrambled, the more the model needs it.</p>
+    <span class="tabs" id="imDs"><button class="on" data-v="wdbc">WDBC</button><button data-v="wbcd">WBCD</button></span>
+    <div class="grid2"><div id="impBars"></div><div><h4 style="margin:4px 0">Test patients still misclassified</h4><table><thead><tr><th>Patient</th><th>True class</th><th>Our model</th><th>Article network</th><th>Error</th></tr></thead><tbody id="errBody"></tbody></table><p class="note" id="errNote"></p></div></div>
+  </div>
+
+  <div class="card"><h3>5.8 Decision at the end of the evaluation</h3>
+    <div class="grid2" id="decBox"></div>
+  </div>
+</section>
+
+<!-- PHASE 6 -->
+<section class="phase" id="p6">
+  <div class="phase-head"><div class="badge">6</div><h2>Deployment</h2><span class="status">done</span></div>
+  <p class="lead">Turn the evaluated models into something a doctor could use, safely: one predictor file per dataset, input checks, explanations, an app, and a plan to watch the model over time. <b>Decision support only</b>: the doctor decides.</p>
+
+  <div class="card"><h3>6.1 Inside the predictor: from raw measurements to an answer</h3>
+    <p>The doctor has only raw measurements; the predictor repeats exactly the preparation of phase 3, then the network and the threshold. Hover each step.</p>
+    <div class="stepper" id="depFlow"></div>
+    <div class="grid3" style="margin-top:10px">
+      <div class="stat" data-t="One file per dataset (deployment/*_predictor.joblib): preparation + model + threshold + input checks + model card (version, date, scikit-learn version, results, limits)."><b style="font-size:1.25rem">1 file</b><span>per model, nothing can get out of sync</span></div>
+      <div class="stat" data-t="Starting from the raw test measurements, the predictor gives the same probabilities and the same confusion matrices as phase 5 (WBCD 1 missed / 4 false alarms, WDBC 3 / 0)."><b style="font-size:1.25rem">identical</b><span>to the phase 5 results on the test set</span></div>
+      <div class="stat" data-t="Python function, command line (python deployment/ann_predict.py wbcd patients.csv), Streamlit app (streamlit run deployment/app.py), and a portable JSON copy that runs without Python: the panel below uses it."><b style="font-size:1.25rem">4 ways</b><span>to use it (Python, command line, app, JSON)</span></div>
+    </div>
+  </div>
+
+  <div class="card"><h3>6.2 Try the model (it runs in this page)</h3>
+    <p>This panel runs the <b>real trained network</b>, exported to JSON (the same weights as the predictor files). Change a value: the answer and the explanation update instantly.</p>
+    <span class="tabs" id="tryDs"><button class="on" data-v="wbcd">WBCD (9 scores)</button><button data-v="wdbc">WDBC (30 measurements)</button></span>
+    &nbsp;<label class="note">Start from <select id="tryStart" style="padding:4px;border:1px solid #BDBCBC;max-width:430px"></select></label>
+    <div id="tryWarn"></div>
+    <div class="grid2" style="grid-template-columns:1.25fr 1fr;align-items:start">
+      <div id="tryInputs"></div>
+      <div>
+        <div class="card" style="margin:0 0 12px;background:#fafafa">
+          <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="note">Probability of malignancy</span><span id="tryAns"></span></div>
+          <div class="avg" id="tryProb" style="font-size:2rem"></div>
+          <div style="position:relative;height:18px;background:linear-gradient(90deg,#e8e8e8,#f3d3d3,#C90C0F);margin:6px 0 4px" id="tryGauge">
+            <div id="tryThr" style="position:absolute;top:-5px;bottom:-5px;border-left:3px solid #111"></div>
+            <div id="tryDot" style="position:absolute;top:1px;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #111;transform:translateX(-8px)"></div>
+          </div>
+          <div class="note" id="tryThrTxt"></div>
+          <div id="tryRemarks"></div>
+        </div>
+        <h4 style="margin:4px 0">Why? Biggest effects</h4>
+        <div id="tryExpl"></div>
+        <p class="note" id="tryScore"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card"><h3>6.3 Watching the model over time: a drift alarm</h3>
+    <p>Imagine a new laboratory that scores slides a little more severely. Move the slider: every WBCD score of the 137 test patients is raised, and the monitoring check compares the share of "malignant" answers with training.</p>
+    <div class="grid2">
+      <div>
+        <div style="display:flex;align-items:center;gap:10px"><b>Shift every score by</b><input type="range" id="drSlider" min="-1" max="3" step="1" value="0" style="flex:1;accent-color:#C90C0F"><span id="drVal" class="avg">+0</span></div>
+        <svg id="drChart" viewBox="0 0 420 210" style="width:100%"></svg>
+      </div>
+      <div><div id="drMsg" class="callout"></div>
+        <table><thead><tr><th>What to watch</th><th>Alarm when</th><th>Action</th></tr></thead><tbody>
+          <tr data-t="Share of patients with a value outside the range seen in training."><td>Unusual inputs</td><td>&gt; 5% of a batch</td><td>check units, device, typing</td></tr>
+          <tr data-t="Share called malignant, compared with training (about 36%)."><td>Mix of answers</td><td>moves &gt; 10 points</td><td>look for a change in patients or data</td></tr>
+          <tr data-t="Recall on cases whose diagnosis is later confirmed by biopsy."><td>Real recall</td><td>&lt; 95% on last 50 cancers</td><td>stop automatic use, retrain</td></tr>
+          <tr data-t="Answers within 0.15 of the threshold."><td>Borderline answers</td><td>strong increase</td><td>review the new data</td></tr>
+          <tr data-t="scikit-learn or predictor version changes."><td>Software</td><td>any upgrade</td><td>re-run phases 4 to 6, compare</td></tr>
+        </tbody></table></div>
+    </div>
+  </div>
+
+  <div class="card"><h3>6.4 Limits and responsible use</h3>
+    <div class="grid4">
+      <div class="callout" data-t="The model gives a second opinion; it is not a certified medical device.">Decision support only</div>
+      <div class="callout grey" data-t="Both datasets come from the University of Wisconsin, around 1990. Check on local data before use elsewhere.">One hospital, old data</div>
+      <div class="callout grey" data-t="42 and 48 malignant test patients: one patient moves recall by about 2 points.">Small test sets</div>
+      <div class="callout" data-t="92.9% on the test set, 95.5% in cross-validation. Shown in the app and in the predictor.">WDBC recall below 97%</div>
+    </div>
+  </div>
+
+  <div class="card"><h3>6.5 Looking back on the whole project</h3>
+    <table><thead><tr><th>Phase</th><th>Key result</th></tr></thead><tbody id="revBody"></tbody></table>
+    <div class="grid3" style="margin-top:12px">
+      <div class="callout" style="border-color:#3F3F3D;background:#F4F4F3"><b>Went well</b><br>Test set opened once; fair comparison of the 3 search methods; winner's curse handled; article compared on equal terms; same recipe on 2 datasets.</div>
+      <div class="callout grey"><b>Would do differently</b><br>Choose the design on recall after threshold tuning; check probability calibration during modeling.</div>
+      <div class="callout"><b>Future work</b><br>A new WDBC iteration; validation on another hospital's data; SHAP explanations; testing the app with doctors.</div>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer><div class="in"><span>Project 1, ANN for breast cancer classification, CRISP-DM. Numbers from the project notebook.</span><img src="esprit_logo.svg" alt="ESPRIT"></div></footer>
+
+<script>
+const D = {"LAYERS":[1,2,3,4,5],"NEURONS":[8,16,32,64,128],"LRS":[0.0001,0.001,0.005,0.01,0.1],"grid":{"wdbc":[[[90.4,95.9,95.3,95.1,95.5],[93.1,95.7,95.9,95.7,95.5],[92.2,95.3,95.1,95.3,95.3],[95.1,95.3,95.1,95.1,95.9],[95.3,95.5,95.1,94.9,95.7]],[[93.7,96.1,95.7,95.3,95.1],[94.3,95.9,95.3,95.5,95.9],[94.7,95.1,95.5,96.1,95.7],[95.3,95.5,95.9,96.1,96.3],[95.5,95.7,95.7,95.7,96.1]],[[91.2,94.9,95.1,95.3,95.3],[94.3,95.7,96.1,95.9,95.7],[95.5,95.9,95.9,96.3,95.7],[95.7,95.7,95.9,95.9,95.7],[95.5,95.5,95.3,95.3,89.8]],[[92.4,95.5,95.3,95.7,95.3],[94.5,95.7,96.5,96.3,94.9],[95.3,95.3,95.3,95.5,94.7],[96.3,95.9,96.3,96.1,93.9],[95.1,95.3,96.3,95.7,89.8]],[[94.1,95.5,95.3,95.5,94.5],[95.3,95.3,95.7,95.7,94.9],[94.7,95.3,95.9,95.5,92.2],[95.3,95.5,95.9,96.1,85.7],[94.7,95.3,95.7,95.5,81.8]]],"wbcd":[[[94.2,96.2,96.2,94.9,94.4],[96.2,96.5,95.1,95.8,92.8],[96.3,96.5,94.8,94.8,93.9],[96.7,96.0,95.5,95.6,95.3],[96.3,95.5,94.4,94.6,94.9]],[[96.5,97.4,94.4,95.5,94.4],[95.8,95.8,94.8,94.2,94.8],[95.6,95.6,95.5,94.9,94.0],[96.3,95.6,95.5,95.1,94.9],[96.3,95.6,95.1,95.8,95.5]],[[95.5,97.2,95.3,95.1,95.1],[95.5,95.1,95.1,94.9,96.0],[96.0,94.8,94.6,94.4,96.0],[96.3,96.0,95.5,94.8,95.5],[95.3,95.1,95.1,94.6,94.8]],[[94.9,94.9,94.6,94.9,95.4],[95.8,94.4,94.6,95.1,96.0],[96.3,94.9,93.9,93.9,94.6],[96.2,96.3,95.1,94.9,92.5],[95.3,95.5,95.6,95.8,95.1]],[[96.2,95.8,94.9,96.9,96.7],[96.2,94.6,94.0,94.8,95.5],[96.3,94.9,95.1,94.2,95.5],[96.0,95.6,95.3,95.5,96.0],[95.3,95.1,94.2,95.5,85.6]]]},"rand":[[2,64,0.1],[5,16,0.01],[4,128,0.1],[4,64,0.0001],[4,128,0.001],[3,64,0.001],[1,16,0.1],[1,16,0.01],[1,32,0.1],[3,128,0.1],[4,16,0.001],[3,16,0.1],[1,128,0.001],[2,128,0.0001],[4,16,0.005],[5,32,0.01],[3,8,0.01],[5,32,0.1],[1,128,0.005],[4,8,0.01],[5,8,0.01],[1,32,0.0001],[4,16,0.0001],[4,32,0.001],[3,32,0.0001],[3,16,0.005]],"tag":[[1,8,0.0001],[1,16,0.001],[1,32,0.005],[1,64,0.01],[1,128,0.1],[2,8,0.001],[2,16,0.005],[2,32,0.01],[2,64,0.1],[2,128,0.0001],[3,8,0.005],[3,16,0.01],[3,32,0.1],[3,64,0.0001],[3,128,0.001],[4,8,0.01],[4,16,0.1],[4,32,0.0001],[4,64,0.001],[4,128,0.005],[5,8,0.1],[5,16,0.0001],[5,32,0.001],[5,64,0.005],[5,128,0.01]],"tagExtra":{"wdbc":[2,64,0.001],"wbcd":[4,8,0.001]},"best":{"wdbc":[4,16,0.005],"wbcd":[2,8,0.001]},"chosen":{"wdbc":[2,64,0.1],"wbcd":[2,8,0.001]},"finalists":{"wdbc":[[4,16,0.005,96.47,95.24,0.76,97.58,95.56],[4,64,0.0001,96.27,95.94,0.7,98.32,96.53],[4,128,0.005,96.27,95.71,0.48,97.65,95.87],[2,64,0.1,96.27,96.06,0.56,97.02,95.57],[4,64,0.005,96.27,96.0,0.46,97.96,96.28]],"wbcd":[[2,8,0.001,97.38,96.54,0.57,97.55,96.03],[3,8,0.001,97.21,95.75,1.09,97.18,95.29],[5,8,0.01,96.86,94.7,0.98,96.9,94.48],[1,64,0.0001,96.68,96.33,0.55,97.69,96.05],[5,8,0.1,96.68,96.17,1.29,96.62,95.02]]},"effects":{"wdbc":{"layers":[-0.523,-0.38,-0.408,-0.404,-0.439],"neurons":[-0.528,-0.421,-0.418,-0.393,-0.395],"lr":[-0.518,-0.399,-0.412,-0.399,-0.427]},"wbcd":{"layers":[-0.444,-0.407,-0.416,-0.387,-0.401],"neurons":[-0.397,-0.404,-0.433,-0.401,-0.421],"lr":[-0.377,-0.364,-0.453,-0.458,-0.404]}},"comparison":{"wdbc":[["Grid Search",125,"4 \u00d7 16, lr 0.005",96.47,97.66,96.29,556,0.0],["Taguchi",26,"4 \u00d7 128, lr 0.005",96.27,98.01,96.46,117,0.2],["Random Search",26,"4 \u00d7 16, lr 0.005",96.47,97.66,96.29,115,0.0]],"wbcd":[["Grid Search",125,"2 \u00d7 8, lr 0.001",97.38,97.09,96.08,690,0.0],["Taguchi",26,"2 \u00d7 8, lr 0.001",97.38,97.09,96.08,128,0.0],["Random Search",26,"5 \u00d7 8, lr 0.01",96.86,96.15,94.99,132,0.53]]},"rand100":{"wdbc":[96.28,95.88,96.47,22,100],"wbcd":[96.81,96.15,97.38,23,81]},"noise":{"wdbc":0.84,"wbcd":0.93},"runs":[97.1,97.1,100.0,94.1,97.1,91.2,97.1,100.0,94.1,97.1,91.2,97.1,100.0,94.1,97.1],"curves":{"(1, 8, 0.0001)":[1.54836,1.54348,1.53888,1.5341,1.52946,1.52467,1.52009,1.51543,1.51075,1.50617,1.50156,1.49697,1.49238,1.4878,1.48317,1.47869,1.4742,1.4696,1.46523,1.46084,1.45642,1.45198,1.44763,1.44325,1.43887,1.43442,1.43008,1.42577,1.42134,1.41709,1.41269,1.40846,1.4042,1.39991,1.39552,1.39143,1.38723,1.38294,1.37879,1.37467,1.37049,1.36641,1.36227,1.35814,1.35416,1.35006,1.34614,1.34203,1.33806,1.33404,1.33007,1.32606,1.32207,1.31812,1.31423,1.31022,1.30636,1.3024,1.29843,1.29451,1.29067,1.28665,1.28283,1.27883,1.27484,1.27099,1.26709,1.26327,1.25945,1.25558,1.25176,1.24796,1.24424,1.24042,1.23672,1.23295,1.22928,1.22565,1.22201,1.21827,1.21459,1.21102,1.20742,1.20377,1.20015,1.19656,1.19293,1.18941,1.18582,1.18231,1.1788,1.17532,1.17185,1.16844,1.165,1.16165,1.15809,1.1547,1.15135,1.14794,1.14461,1.14118,1.13779,1.13442,1.13102,1.12761,1.12429,1.1209,1.11761,1.11424,1.11099,1.10766,1.10448,1.10117,1.09799,1.09469,1.09145,1.08829,1.0851,1.0819,1.07882,1.07562,1.07256,1.06945,1.06637,1.0632,1.06017,1.05699,1.05401,1.05082,1.04774,1.04466,1.04155,1.0384,1.03532,1.03225,1.02921,1.02622,1.02316,1.02015,1.01709,1.0141,1.01113,1.00811,1.00515,1.00218,0.99921,0.99628,0.9933,0.99044,0.98748,0.98456,0.98173,0.97885,0.97606,0.97318,0.97042,0.96763,0.96491,0.96213,0.95937,0.95663,0.95395,0.95118,0.94855,0.94584,0.94312,0.94046,0.93778,0.93513,0.9325,0.92985,0.92723,0.92457,0.92201,0.91939,0.91675,0.91417,0.91158,0.909,0.90645,0.90387,0.90133,0.8988,0.89629,0.89377,0.89134,0.88883,0.88636,0.88392,0.88148,0.87904,0.87663,0.87425,0.87186,0.86945,0.86704,0.86464,0.86227,0.85988,0.85754,0.8552,0.85284,0.85048,0.8481,0.84586,0.84343,0.84117,0.83882,0.83656,0.83426,0.83206,0.82984,0.82762,0.82543,0.82321,0.82104,0.81889,0.81669,0.81458,0.81241,0.81031,0.80818,0.80608,0.804,0.8019,0.79976,0.79772,0.79563,0.79355,0.79148,0.78941,0.78734,0.78529,0.78331,0.78125,0.77931,0.77725,0.7753,0.77334,0.77131,0.76939,0.76743,0.76547,0.76351,0.76157,0.75968,0.75777,0.75586,0.75394,0.75204,0.75013,0.7483,0.7464,0.74459,0.74272,0.74092,0.73908,0.73723,0.73546,0.7336,0.73183,0.72997,0.72815,0.72635,0.72456,0.72273,0.72098,0.71918,0.71744,0.71568,0.71393,0.7122,0.71044,0.70872,0.707,0.70525,0.70356,0.70184,0.70015,0.69845,0.69677,0.69505,0.69339,0.69171,0.69006,0.68841,0.68679,0.68516,0.68352,0.68188,0.68026,0.67872,0.6771,0.67554,0.67396,0.67237,0.67084,0.66926,0.66769],"(2, 64, 0.1)":[1.82187,0.34245,0.15039,0.11108,0.07672,0.0503,0.03758,0.05499,0.05308,0.04001,0.04153,0.02571,0.04324,0.02097,0.03014,0.0097,0.02242,0.01249,0.032,0.02906,0.01565,0.00394,0.00823,0.00648,0.01463,0.01421,0.02654,0.00409,0.01734,0.00703,0.00419,0.00479,0.00318,0.00167,0.00179,0.00182,0.00112,0.00083,0.00076,0.0009,0.00087,0.00075,0.00068,0.00066,0.00066,0.00066,0.00065,0.00065,0.00064],"(5, 128, 0.1)":[9.48334,13.32651,5.58149,0.80583,7.85177,5.61129,3.6029,1.89605,2.08546,0.68327,4.49908,2.44773,0.95965,0.85563,1.41088,0.6264,0.54643,0.36594,0.27074,1.2222,0.33152,0.14186,0.16182,0.0952,0.10309,0.09249,0.15296,0.12777,0.1297,0.1021,0.08506,0.09226,0.09334,0.08566,0.08543,0.07969,0.07075,0.07631,0.08589,0.07011,0.08318,0.08388,0.07374,0.06667,0.07881,0.10802,0.10462,0.09902,0.16803,0.21757,0.52285,0.69833,0.40823,0.44273,0.61099]},"final":{"wdbc":{"design":"2 \u00d7 64, lr 0.1","params":5761,"m":[["Recall",96.06,0.56,97],["Specificity",97.02,0.65,96],["Precision",95.21,1.02,null],["F1-score",95.57,0.63,97],["Accuracy",96.66,0.48,97],["ROC AUC",99.13,0.24,null]]},"wbcd":{"design":"2 \u00d7 8, lr 0.001","params":161,"m":[["Recall",96.54,0.57,97],["Specificity",97.55,0.3,96],["Precision",95.62,0.49,null],["F1-score",96.03,0.3,97],["Accuracy",97.2,0.21,97],["ROC AUC",99.61,0.05,null]]}},"ev":{"thr":{"wdbc":0.5,"wbcd":0.4},"conf":{"wdbc":97.3846,"wbcd":76.5018},"oof":{"wdbc":{"threshold":[0.05,0.1,0.15,0.2,0.25,0.3,0.35,0.4,0.45,0.5,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.9,0.95],"recall":[0.9653,0.9641,0.9629,0.9629,0.9629,0.9629,0.9618,0.9612,0.9606,0.9606,0.9594,0.9594,0.9588,0.9582,0.9571,0.9553,0.9553,0.9547,0.9518],"specificity":[0.9614,0.9628,0.9642,0.966,0.9674,0.9677,0.9695,0.9695,0.9695,0.9702,0.9716,0.9723,0.9726,0.9737,0.9744,0.9747,0.9754,0.9782,0.9811],"precision":[0.9373,0.9393,0.9414,0.9441,0.9463,0.9469,0.9496,0.9495,0.9495,0.9506,0.9528,0.9539,0.9545,0.9561,0.9571,0.9576,0.9587,0.9633,0.9678],"f1":[0.951,0.9515,0.952,0.9534,0.9545,0.9548,0.9556,0.9553,0.955,0.9555,0.9561,0.9566,0.9566,0.9571,0.9571,0.9564,0.957,0.9589,0.9597],"accuracy":[0.9629,0.9633,0.9637,0.9648,0.9657,0.9659,0.9666,0.9664,0.9662,0.9666,0.967,0.9675,0.9675,0.9679,0.9679,0.9675,0.9679,0.9695,0.9701],"recall_std":[0.0041,0.0041,0.0046,0.0046,0.0046,0.0046,0.0039,0.0047,0.0053,0.0053,0.0067,0.0067,0.0064,0.0067,0.0083,0.0075,0.0075,0.0075,0.0098],"specificity_std":[0.0059,0.0053,0.0049,0.0047,0.005,0.0054,0.0061,0.0061,0.0061,0.0061,0.0064,0.0066,0.0068,0.0067,0.0057,0.0062,0.0061,0.006,0.0059]},"wbcd":{"threshold":[0.05,0.1,0.15,0.2,0.25,0.3,0.35,0.4,0.45,0.5,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.9,0.95],"recall":[0.9942,0.9932,0.9911,0.989,0.9832,0.9817,0.978,0.9733,0.9691,0.9654,0.9607,0.9545,0.9482,0.9424,0.934,0.9257,0.9094,0.878,0.8147],"specificity":[0.9369,0.9513,0.9608,0.9645,0.9659,0.969,0.9707,0.9715,0.973,0.9755,0.9769,0.9777,0.9792,0.98,0.9825,0.9848,0.9859,0.9893,0.9924],"precision":[0.8946,0.9165,0.9317,0.9375,0.9395,0.9446,0.9473,0.9485,0.9507,0.955,0.9573,0.9585,0.9608,0.9621,0.9665,0.9704,0.9721,0.9779,0.983],"f1":[0.9418,0.9533,0.9604,0.9625,0.9609,0.9628,0.9624,0.9607,0.9598,0.9602,0.959,0.9565,0.9544,0.9521,0.9499,0.9474,0.9396,0.9252,0.8908],"accuracy":[0.957,0.9659,0.9714,0.9731,0.972,0.9734,0.9733,0.9722,0.9716,0.972,0.9712,0.9696,0.9683,0.9668,0.9656,0.9641,0.9592,0.9504,0.9302],"recall_std":[0.0016,0.0024,0.0047,0.0049,0.0061,0.0054,0.0073,0.0059,0.0055,0.0053,0.0042,0.0053,0.0068,0.007,0.0127,0.015,0.0159,0.0159,0.0216],"specificity_std":[0.0076,0.0066,0.0051,0.0029,0.002,0.0022,0.0026,0.0023,0.0029,0.0028,0.0028,0.0032,0.0026,0.0027,0.0025,0.0023,0.0025,0.0021,0.0025]}},"oofArt":{"wdbc":{"threshold":[0.05,0.1,0.15,0.2,0.25,0.3,0.35,0.4,0.45,0.5,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.9,0.95],"recall":[0.99,0.9841,0.9794,0.9729,0.9706,0.9671,0.9641,0.9618,0.9594,0.9535,0.9506,0.9471,0.9412,0.9359,0.9265,0.9153,0.9053,0.8865,0.8471],"specificity":[0.8625,0.9091,0.9319,0.9449,0.953,0.9611,0.9695,0.9751,0.98,0.9842,0.9874,0.9898,0.9912,0.9937,0.9958,0.9975,0.9989,0.9993,0.9996],"precision":[0.8121,0.8662,0.8958,0.9134,0.9249,0.9368,0.9497,0.9585,0.9663,0.9731,0.9783,0.9824,0.9847,0.9889,0.9925,0.9956,0.9981,0.9987,0.9993],"f1":[0.892,0.9213,0.9357,0.9422,0.9472,0.9517,0.9568,0.9601,0.9628,0.9632,0.9642,0.9644,0.9624,0.9616,0.9583,0.9537,0.9494,0.9392,0.9168],"accuracy":[0.9101,0.9371,0.9497,0.9554,0.9596,0.9633,0.9675,0.9701,0.9723,0.9727,0.9736,0.9738,0.9725,0.9721,0.9699,0.9668,0.964,0.9571,0.9426],"recall_std":[0.0038,0.0053,0.0076,0.006,0.0064,0.0047,0.0049,0.0039,0.0061,0.0072,0.0066,0.007,0.0064,0.0076,0.0088,0.0103,0.0135,0.0149,0.0162],"specificity_std":[0.0263,0.0125,0.0082,0.0072,0.005,0.0053,0.0054,0.0062,0.0047,0.0042,0.0045,0.0037,0.0036,0.0034,0.0031,0.0027,0.0022,0.0014,0.0011]},"wbcd":{"threshold":[0.05,0.1,0.15,0.2,0.25,0.3,0.35,0.4,0.45,0.5,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.9,0.95],"recall":[0.9948,0.9942,0.9932,0.9901,0.9859,0.9827,0.9775,0.9738,0.9696,0.9634,0.9592,0.9555,0.9476,0.9435,0.9346,0.9251,0.9131,0.8723,0.8058],"specificity":[0.9237,0.9485,0.9583,0.9631,0.9656,0.9679,0.9715,0.9744,0.9752,0.9763,0.9775,0.9792,0.9806,0.9817,0.9837,0.9865,0.9887,0.9901,0.9941],"precision":[0.8753,0.9122,0.9277,0.9353,0.9392,0.9428,0.9487,0.9534,0.9547,0.9564,0.9582,0.9611,0.9633,0.9652,0.9685,0.9736,0.9776,0.9794,0.9865],"f1":[0.9312,0.9514,0.9593,0.9619,0.9619,0.9623,0.9629,0.9635,0.9621,0.9598,0.9587,0.9582,0.9554,0.9542,0.9512,0.9487,0.9442,0.9227,0.887],"accuracy":[0.9485,0.9645,0.9705,0.9725,0.9727,0.9731,0.9736,0.9742,0.9733,0.9718,0.9711,0.9709,0.969,0.9683,0.9665,0.965,0.9623,0.9489,0.9282],"recall_std":[0.0,0.0016,0.0024,0.0037,0.0034,0.0041,0.0047,0.0047,0.0051,0.0052,0.0073,0.0079,0.0062,0.0073,0.0071,0.0074,0.0067,0.0082,0.0116],"specificity_std":[0.0081,0.0055,0.0047,0.0037,0.0035,0.0038,0.0029,0.002,0.0028,0.0029,0.0025,0.0029,0.0027,0.0029,0.0021,0.0021,0.0013,0.0014,0.002]}},"cv10":{"wdbc":{"0.5":{"recall":[95.4902,4.5521],"specificity":[97.5369,3.2204],"precision":[96.1464,4.8504],"f1":[95.6886,3.1959],"accuracy":[96.7762,2.4282],"roc_auc":[99.2392,0.9377]},"chosen":{"recall":[95.4902,4.5521],"specificity":[97.5369,3.2204],"precision":[96.1464,4.8504],"f1":[95.6886,3.1959],"accuracy":[96.7762,2.4282],"roc_auc":[99.2392,0.9377]}},"wbcd":{"0.5":{"recall":[97.193,3.8437],"specificity":[97.2884,2.5846],"precision":[95.2655,4.4637],"f1":[96.1257,2.919],"accuracy":[97.2525,2.081],"roc_auc":[99.6962,0.4951]},"chosen":{"recall":[98.2456,2.8772],"specificity":[97.0079,2.5303],"precision":[94.8246,4.3333],"f1":[96.4283,2.5236],"accuracy":[97.44,1.8278],"roc_auc":[99.6962,0.4951]}}},"test":{"wdbc":{"0.5":{"recall":92.8571,"specificity":100.0,"precision":100.0,"f1":96.2963,"accuracy":97.3684,"roc_auc":99.0079,"tn":72,"fp":0,"fn":3,"tp":39},"chosen":{"recall":92.8571,"specificity":100.0,"precision":100.0,"f1":96.2963,"accuracy":97.3684,"roc_auc":99.0079,"tn":72,"fp":0,"fn":3,"tp":39}},"wbcd":{"0.5":{"recall":95.8333,"specificity":95.5056,"precision":92.0,"f1":93.8776,"accuracy":95.6204,"roc_auc":98.9466,"tn":85,"fp":4,"fn":2,"tp":46},"chosen":{"recall":97.9167,"specificity":95.5056,"precision":92.1569,"f1":94.9495,"accuracy":96.3504,"roc_auc":98.9466,"tn":85,"fp":4,"fn":1,"tp":47}}},"t10":{"wdbc":{"recall":[93.8095,1.6648,90.4762,95.2381],"specificity":[98.8889,1.2763,97.2222,100.0],"precision":[98.0421,2.2444,95.0,100.0],"f1":[95.868,1.63,92.6829,97.561],"accuracy":[97.0175,1.1841,94.7368,98.2456],"roc_auc":[98.631,0.3713,98.082,99.3717]},"wbcd":{"recall":[98.9583,1.098,97.9167,100.0],"specificity":[95.5056,0.0,95.5056,95.5056],"precision":[92.2323,0.0795,92.1569,92.3077],"f1":[95.4747,0.5537,94.9495,96.0],"accuracy":[96.7153,0.3847,96.3504,97.0803],"roc_auc":[99.0379,0.1855,98.7828,99.368]}},"art":{"wdbc":{"thr":0.5,"cv10acc":97.1401,"t10rec":92.8571,"t10acc":97.2807,"test":{"recall":90.4762,"specificity":100.0,"precision":100.0,"f1":95.0,"accuracy":96.4912,"roc_auc":99.4378},"fn":4,"fp":0},"wbcd":{"thr":0.4,"cv10acc":97.193,"t10rec":98.3333,"t10acc":96.4964,"test":{"recall":97.9167,"specificity":95.5056,"precision":92.1569,"f1":94.9495,"accuracy":96.3504,"roc_auc":99.3212},"fn":1,"fp":4}},"crit":[{"ds":"WDBC","c":"Recall","t":"\u2265 97%","cv":95.4902,"test":92.8571,"mcv":"no","mt":"no"},{"ds":"WDBC","c":"Specificity","t":"\u2265 96%","cv":97.5369,"test":100.0,"mcv":"yes","mt":"yes"},{"ds":"WDBC","c":"F1-score","t":"\u2265 97%","cv":95.6886,"test":96.2963,"mcv":"no","mt":"no"},{"ds":"WDBC","c":"Accuracy","t":"\u2265 97%","cv":96.7762,"test":97.3684,"mcv":"no","mt":"yes"},{"ds":"WDBC","c":"10-fold CV accuracy","t":"\u2265 96%","cv":96.7762,"test":null,"mcv":"yes","mt":"-"},{"ds":"WBCD","c":"Recall","t":"\u2265 97%","cv":98.2456,"test":97.9167,"mcv":"yes","mt":"yes"},{"ds":"WBCD","c":"Specificity","t":"\u2265 96%","cv":97.0079,"test":95.5056,"mcv":"yes","mt":"no"},{"ds":"WBCD","c":"F1-score","t":"\u2265 97%","cv":96.4283,"test":94.9495,"mcv":"no","mt":"no"},{"ds":"WBCD","c":"Accuracy","t":"\u2265 97%","cv":97.44,"test":96.3504,"mcv":"yes","mt":"no"},{"ds":"WBCD","c":"10-fold CV accuracy","t":"\u2265 96%","cv":97.44,"test":null,"mcv":"yes","mt":"-"}],"imp":{"wdbc":[["radius error",3.36,1.49],["worst symmetry",1.53,0.52],["worst texture",0.92,0.71],["mean radius",0.81,0.54],["worst concavity",0.62,0.32],["symmetry error",0.61,0.35],["worst concave points",0.56,0.29],["mean concave points",0.56,0.39],["texture error",0.44,0.19],["worst smoothness",0.38,0.18]],"wbcd":[["bare nuclei",1.8,0.65],["bland chromatin",0.37,0.24],["normal nucleoli",0.29,0.13],["clump thickness",0.17,0.12],["cell size uniformity",0.12,0.35],["mitoses",0.01,0.25],["cell shape uniformity",-0.04,0.06],["single epithelial cell size",-0.09,0.23],["marginal adhesion",-0.25,0.15]]},"err":{"wdbc":[[3,"malignant",0.111,0.362,"missed cancer"],[16,"malignant",0.0,0.015,"missed cancer"],[112,"malignant",0.0,0.291,"missed cancer"]],"wbcd":[[41,"benign",0.977,0.984,"false alarm"],[46,"benign",0.797,0.844,"false alarm"],[79,"benign",0.981,0.934,"false alarm"],[106,"benign",0.986,0.946,"false alarm"],[110,"malignant",0.381,0.824,"missed cancer"]]},"pts":{"wdbc":[[0,0.0],[1,1.0],[0,0.0],[1,0.1108],[0,0.0005],[0,0.0],[1,1.0],[0,0.0],[0,0.0],[0,0.0],[1,1.0],[0,0.0],[1,1.0],[0,0.0],[0,0.0],[0,0.0],[1,0.0],[0,0.0],[0,0.0087],[0,0.0],[0,0.0],[0,0.0],[1,1.0],[1,1.0],[1,0.9997],[0,0.0],[0,0.0],[1,1.0],[1,1.0],[1,1.0],[1,1.0],[0,0.0],[1,1.0],[1,1.0],[0,0.0],[0,0.0],[0,0.0],[0,0.0],[1,1.0],[0,0.0],[0,0.0],[0,0.0],[1,1.0],[0,0.0],[0,0.0],[1,1.0],[0,0.0],[1,1.0],[0,0.0],[0,0.0],[1,1.0],[1,1.0],[0,0.0],[0,0.0],[0,0.0],[1,1.0],[0,0.0127],[0,0.0],[0,0.0],[1,1.0],[0,0.0],[0,0.0],[1,1.0],[0,0.0],[0,0.0],[0,0.0],[1,1.0],[1,1.0],[0,0.0],[1,1.0],[0,0.0],[1,1.0],[1,1.0],[0,0.0],[0,0.0],[0,0.0],[0,0.0],[1,1.0],[0,0.0],[1,1.0],[1,1.0],[1,1.0],[0,0.0],[0,0.0],[0,0.0],[0,0.0],[1,1.0],[1,0.9998],[1,1.0],[0,0.0],[1,1.0],[0,0.0],[0,0.0],[0,0.0],[0,0.0],[0,0.0],[0,0.0],[1,1.0],[0,0.0],[0,0.0],[0,0.0],[0,0.0],[0,0.0],[0,0.0],[0,0.0],[0,0.0],[1,1.0],[0,0.0003],[1,1.0],[0,0.0],[0,0.0],[0,0.0],[1,0.0],[1,1.0]],"wbcd":[[0,0.0002],[0,0.0004],[0,0.0055],[0,0.0007],[0,0.0006],[1,0.9966],[0,0.0003],[0,0.0006],[1,0.9958],[0,0.0005],[1,0.9952],[0,0.0011],[0,0.0006],[1,0.9969],[1,0.9958],[0,0.0013],[0,0.0006],[1,0.9511],[0,0.0021],[1,0.9991],[0,0.0079],[1,0.9282],[1,0.9871],[0,0.0015],[1,0.9995],[0,0.0002],[1,0.8783],[0,0.0013],[0,0.0003],[0,0.0018],[0,0.0048],[1,0.9671],[0,0.001],[1,0.9985],[0,0.0015],[0,0.0011],[1,0.9734],[0,0.0026],[0,0.0002],[1,0.8255],[1,0.9692],[0,0.9772],[0,0.0015],[0,0.0004],[0,0.0002],[0,0.0009],[0,0.7972],[1,0.9927],[1,0.9975],[0,0.0004],[1,0.9999],[0,0.0079],[0,0.0116],[1,0.9893],[0,0.0005],[0,0.0007],[1,0.995],[0,0.0006],[0,0.0044],[0,0.0037],[0,0.0011],[1,0.9491],[0,0.0013],[0,0.0002],[1,0.9999],[1,0.9997],[0,0.0002],[0,0.0228],[0,0.0046],[0,0.0003],[0,0.0018],[0,0.0006],[1,0.999],[0,0.0003],[0,0.0003],[0,0.0001],[1,0.9977],[0,0.001],[0,0.0034],[0,0.981],[0,0.0018],[0,0.0011],[0,0.0092],[0,0.0005],[1,0.9963],[0,0.0002],[0,0.0003],[0,0.0004],[1,1.0],[0,0.0006],[1,0.9616],[0,0.0007],[0,0.0025],[1,0.9856],[0,0.0025],[0,0.0008],[0,0.0006],[0,0.0013],[1,0.9936],[1,0.9839],[0,0.0006],[0,0.0007],[1,0.9824],[0,0.0009],[0,0.0002],[0,0.001],[0,0.9859],[1,0.9998],[0,0.0003],[1,0.9942],[1,0.3815],[0,0.0001],[0,0.0007],[1,0.9978],[1,0.9939],[1,0.468],[1,0.9985],[0,0.0002],[1,0.9988],[1,0.9722],[1,0.9992],[1,0.9942],[0,0.0106],[0,0.0002],[1,0.9978],[0,0.0002],[1,0.9998],[0,0.0002],[0,0.0002],[0,0.0005],[0,0.0032],[0,0.0001],[1,0.9999],[0,0.0018],[0,0.004],[0,0.0005],[1,0.7415]]},"ntr":{"wdbc":[285,170],"wbcd":[355,191]}},"dep":{"wdbc":{"features":["mean radius","mean texture","mean smoothness","mean compactness","mean concavity","mean concave points","mean symmetry","mean fractal dimension","radius error","texture error","smoothness error","compactness error","concavity error","concave points error","symmetry error","fractal dimension error","worst texture","worst smoothness","worst compactness","worst concavity","worst concave points","worst symmetry","worst fractal dimension"],"raw":["mean radius","mean texture","mean perimeter","mean area","mean smoothness","mean compactness","mean concavity","mean concave points","mean symmetry","mean fractal dimension","radius error","texture error","perimeter error","area error","smoothness error","compactness error","concavity error","concave points error","symmetry error","fractal dimension error","worst radius","worst texture","worst perimeter","worst area","worst smoothness","worst compactness","worst concavity","worst concave points","worst symmetry","worst fractal dimension"],"dropped":["mean perimeter","mean area","perimeter error","area error","worst radius","worst perimeter","worst area"],"log":{"concavity error":0.0027579000000000006,"fractal dimension error":0.0014644,"radius error":0.15868000000000002,"smoothness error":0.0036473,"symmetry error":0.011508000000000001},"mean":[14.1661,19.4177,0.0959929,0.103835,0.0891843,0.0490146,0.181497,0.0627148,-0.650357,1.21788,-4.58217,0.0253234,-3.63371,0.0116906,-3.47136,-5.33342,25.9049,0.132083,0.255529,0.275166,0.115491,0.291364,0.0841237],"scale":[3.57515,4.28594,0.014294,0.053851,0.0816082,0.0396423,0.0276159,0.00696293,0.392222,0.551705,0.235787,0.0176047,0.772904,0.00628235,0.223861,0.372536,6.07285,0.0234554,0.158226,0.211833,0.0667704,0.0629741,0.0181487],"W":[[[0.3517,0.789793,-0.708636,-0.372341,-0.77204,0.734096,-0.227355,-0.558172,-0.412476,-0.331268,-0.670176,1.14763,1.23268,-0.890896,-0.598221,-0.507936,-0.402647,0.196472,-0.519506,0.944498,0.171391,-0.697577,-0.581292,-0.569845,-0.889852,-0.427789,-0.52724,-0.88171,0.6788,1.1412,-0.404153,-0.0928738,1.12172,0.0834223,-0.145506,-0.276056,-0.496838,-0.959597,0.0360823,-0.726058,-0.844506,-0.448513,-0.766878,-0.202898,-1.24723,-0.32297,-0.604842,-0.429569,0.0714316,-0.749855,-0.176824,-0.289073,-0.460958,-0.33366,-0.471978,0.87744,-0.917389,-0.397486,-1.71419,-1.63959,-0.445645,-0.411419,1.02647,0.574881],[-0.217149,0.614285,-1.18376,-0.260494,-0.271259,-0.00606205,0.55545,-1.52422,-0.476695,-0.262548,-0.648099,0.889391,0.948843,-0.738956,-1.61486,-0.601692,-0.502517,-0.522763,-0.579313,0.609374,0.0640362,-0.549072,-0.333866,-0.400508,-0.979675,-0.45545,-1.20388,-0.820512,0.681656,0.622581,0.298779,-0.337185,0.50253,-0.637,-0.349058,-0.574179,-0.839368,-0.830526,-0.318137,0.299866,0.347665,-0.603752,-0.640032,-0.72955,-2.18815,-0.600943,-0.499624,-0.606453,-0.184829,0.119974,-0.299187,-0.341199,-0.573393,-0.636722,0.0100529,0.511137,-0.333673,-1.34998,-1.18048,-1.48767,-0.449149,-0.117989,0.808542,-0.208093],[-0.228998,0.0256137,0.645123,-0.536835,-0.439263,0.19152,-0.282956,0.72382,-0.147863,-0.721202,-0.486348,0.548865,0.55704,-0.463819,-0.278098,-0.722033,-0.539118,-0.687342,-0.299654,0.302018,-0.0674074,-0.401602,-0.196992,-0.474198,0.00166677,0.442871,0.836101,-0.858146,0.433011,0.541077,-0.323642,-0.83464,0.332645,0.355102,-0.476818,-0.587705,-0.536028,0.0235406,-0.436419,-0.752322,-0.61514,-0.320938,-0.261237,-0.544657,-0.266595,-0.357492,-0.243467,-0.544266,-0.0513302,-1.36418,-0.234978,-0.473574,-0.533495,-0.50772,0.296097,0.539698,-0.290032,0.68753,-0.0905741,0.403327,-0.47805,0.0201204,0.192094,0.0824211],[-0.0719886,-0.433708,-0.0456409,-0.47488,0.102356,0.558167,-0.595861,0.527197,0.710308,-0.686764,-0.569858,0.593607,0.505627,-0.639451,0.378202,-0.258772,-0.0958416,0.0961634,-0.440136,0.489618,-0.387493,-0.654486,-0.394762,-0.626143,-0.327831,0.600951,0.131497,0.688059,0.649486,0.0822642,0.628262,-0.568584,0.077368,-1.31998,-0.292777,-0.487493,-0.121596,-0.361312,-0.674175,0.598818,0.736784,-0.431571,-0.657379,-0.448722,-0.403476,-0.689054,-0.406237,-0.657812,-0.167789,0.421654,-0.193124,-0.476012,-0.702381,-0.295499,-0.391689,0.347437,0.377558,0.640509,-0.011118,0.166718,-0.346777,-0.115576,0.260096,-0.140235],[0.345647,0.295671,-0.159908,-0.618551,-0.561263,0.805711,-0.352772,-1.10563,-0.994463,-0.314504,-0.327495,0.695584,0.551417,-0.515526,-0.533567,-0.252029,-0.300715,-0.309765,-0.423194,0.612903,0.225809,-0.348301,-0.292131,-0.299583,-0.0539751,-0.808997,-0.430487,-0.431457,0.780852,0.301527,-0.328778,-0.469991,0.545067,-0.37026,-0.6153,-0.642859,-0.165261,-0.583132,-0.475101,-0.560336,-0.590246,-0.570609,-0.358148,-0.609737,-0.997388,-0.388483,-0.401188,-0.357531,-0.251312,-0.115971,-0.397556,-0.435854,-0.276482,-0.557226,-0.36244,0.124568,-0.695195,-0.433728,0.507671,0.151665,-0.435797,-0.0361715,0.434828,-0.39765],[0.417602,0.471231,-0.414251,-0.529707,-0.377624,0.697061,-0.158315,-0.839552,-0.926676,-0.582696,-0.516621,0.807871,0.480316,-0.642156,-0.740184,-0.651912,-0.355631,-0.488693,-0.454712,0.622516,0.398698,-0.45614,-0.597864,-0.484967,-0.277248,-0.752788,-0.103337,-1.04916,0.614119,1.0932,-0.451892,-0.118031,1.07886,-0.116241,-0.608206,-0.341395,-0.597697,-0.383302,0.0283249,-0.88774,-0.970021,-0.347701,-0.460704,-0.382871,-0.202826,-0.43969,-0.193563,-0.210266,0.198201,-1.05054,-0.63296,-0.607111,-0.67879,-0.355949,-0.244041,0.423059,-0.429541,-0.322338,-1.00144,-1.36084,-0.590558,0.410157,0.765155,0.421302],[-0.255326,-0.654563,0.216276,-0.549933,-0.239207,0.917655,-0.603347,-1.02801,0.500957,-0.5701,-0.716711,0.595431,0.178239,-0.371168,-0.621493,-0.383603,-0.408617,0.0688377,-0.643432,0.465767,0.156292,-0.331976,-0.500934,-0.699561,0.4395,-0.720287,0.140312,0.524575,0.332571,0.0219837,0.192861,-0.486011,-0.0573826,-0.198205,-0.373945,-0.273241,-0.0766741,0.285051,-0.793083,0.859766,0.0104323,-0.350719,-0.471842,-0.363547,-1.22008,-0.626184,-0.562505,-0.343565,0.0955816,0.164934,-0.596426,-0.463627,-0.628487,-0.319339,0.322234,-0.00303134,-0.234089,-0.62789,-0.041192,0.0388301,-0.376382,0.692907,0.646411,0.353919],[-0.108779,-0.920716,0.816373,-0.105215,0.0944335,0.109583,-0.377746,0.168488,-0.477911,0.467719,0.140709,-1.02996,-0.770007,0.0209874,0.148538,0.18971,0.41402,-0.882833,0.420836,-0.285371,-0.20838,0.241316,0.436212,0.947668,0.515026,0.258538,0.0267346,0.295818,-0.739745,-0.653003,-0.178664,-0.457411,-0.727006,0.544301,-0.22999,1.08381,0.627217,1.27259,-0.211653,-0.0710272,-0.116566,-0.137448,0.16056,0.61452,0.457423,0.379797,0.769097,0.0778886,-0.172521,-0.00667938,0.24932,0.174134,0.0591554,0.708539,0.00227457,-0.361091,0.160429,-0.422389,0.847177,0.907259,-0.0893168,0.31143,-0.901062,-0.302648],[1.65565,1.04094,-0.56538,-0.68072,-1.09091,0.802219,0.631317,-1.31385,-1.1146,-0.544059,-0.224132,1.14587,0.916695,-0.467179,-1.79657,-0.809517,-1.19902,-1.23008,-0.240625,1.26389,0.994465,-0.238691,-0.180412,-0.183422,0.0611457,-1.50513,-0.56766,-2.08718,1.2616,1.74763,-2.28379,-0.237931,1.4621,0.143654,-0.379708,-0.306362,-0.292149,-0.207206,0.371832,-1.10423,-2.00639,-0.36283,-0.147615,-0.460185,-1.58084,-0.576427,-0.252012,-0.252986,-0.623366,-1.84468,-0.62606,-0.475536,-0.505422,-0.33453,0.439587,0.341085,-0.938844,-2.19447,-0.99419,-1.44079,-0.29335,0.343128,1.05259,-0.343895],[0.0843464,-0.119256,0.194572,-0.431976,0.295023,-0.963764,-0.198349,0.242134,0.153142,-0.567732,-0.317643,-0.872722,-0.686713,-0.280169,-0.79783,0.241019,-0.147559,-1.04646,-0.466995,-0.0490611,0.302053,-0.588698,-0.21205,0.127498,-0.260438,-0.356399,-0.565122,-0.375399,-0.364706,-1.0714,0.517204,-0.207048,-1.08897,0.0403098,0.474843,-0.248399,-0.763844,0.333507,-0.5457,0.996381,0.577526,-0.597519,-0.307542,0.26452,-1.13244,-0.00974679,-0.181527,-0.00310842,-0.490686,0.170077,0.363725,-0.453148,-0.806077,-0.413272,0.531485,-1.06599,0.360853,-0.560636,0.0346558,-0.093026,-0.563088,-0.180115,-1.70509,-0.836633],[0.630763,-0.201739,0.570623,0.907445,0.35514,-0.471327,-0.297858,0.755019,0.0618873,0.37114,0.494192,-0.90663,0.316435,0.552642,0.368495,0.158766,0.569762,-0.351298,0.47636,-0.531771,-0.301636,-0.103932,0.0954797,0.654806,0.533343,0.684484,0.455714,-0.476162,0.300619,-0.808407,-0.285524,-0.112637,-0.822507,-0.470148,0.0715541,0.370451,-0.451068,0.311576,-0.118843,0.638108,-0.212028,0.311389,0.45844,0.664203,0.776418,1.29684,0.130436,0.612541,-0.0359488,-0.622476,0.327046,0.733158,0.336674,0.271806,0.00960925,-0.272152,0.732003,0.902722,0.420446,0.338814,-0.118147,0.0451744,-0.997444,-1.45184],[-0.00653682,-0.166378,0.418507,-0.200809,0.36985,-0.179652,-0.48937,0.303162,0.270169,-0.910869,0.404135,-0.0758639,0.400762,-0.0085101,0.365107,0.418648,0.440076,-0.0180598,-0.715191,-0.167598,-0.446876,-0.454681,-0.646274,-0.380254,0.129341,0.575613,-0.159399,1.03199,0.169407,-0.5304,0.0864894,0.353713,-0.520619,-0.811825,-0.604399,-0.505672,-0.244533,-0.251007,-0.499782,0.733082,0.211523,-0.439319,-0.584838,-0.30945,0.408882,-0.443518,-0.759625,-0.460541,-0.342713,0.558703,-0.465754,-0.369636,-0.167873,-0.569292,-0.079379,-0.657892,0.148244,0.329052,0.707824,0.889089,-0.872375,0.0794308,0.0536913,0.0943672],[0.230045,-0.0761245,0.0101233,-0.206804,-1.17265,-0.256247,-0.150123,-1.24304,-1.47828,-0.481695,-0.260575,-0.0204563,0.359778,-0.179685,0.473816,-1.09025,-1.06258,-0.586084,-0.309759,-0.184117,-0.788233,-0.32873,-0.468762,-0.274014,-0.330027,-0.655211,-1.11448,0.892318,0.721207,-0.39848,-0.395981,-0.163547,-0.168543,-1.17716,-0.366948,-0.270143,-0.349221,-0.822711,0.0011373,-0.394034,-0.527723,-0.823312,-0.0594517,-0.360788,-0.633854,-0.1488,-0.0932525,-0.304031,-0.700264,-0.0856086,-0.554935,-0.312411,-0.062236,-0.611447,-0.892524,-0.26276,-0.527283,-0.610373,0.743104,0.306056,-0.318612,-0.735436,-0.0316344,-0.712306],[1.01737,-0.264347,0.203364,-0.417703,-0.594604,-0.497499,-0.562081,-1.03081,-1.11514,-0.650542,-0.676655,0.0760709,0.159094,-0.323099,-0.882766,-0.687985,-1.32984,-0.655224,-0.625018,0.111731,-0.0222508,-0.516656,-0.499971,-0.532969,-0.228096,-1.27112,0.0606193,0.0586796,1.30147,-0.516689,-0.471289,-0.690377,-0.350945,0.194396,-0.599154,-0.546927,-0.0858199,0.11264,-0.345042,-1.2801,-0.509676,-0.446421,-0.598032,-0.710433,-0.695846,-0.214647,-0.56072,-0.513929,-0.427615,-0.393675,-0.61267,-0.348719,-0.166399,-0.609663,0.17965,-0.498771,-0.775689,-1.47107,0.360374,0.193706,-0.35829,-0.00810427,-0.0541138,-0.985096],[-0.0603974,-0.494969,0.360905,0.508676,0.543333,0.57669,-0.923561,-0.113347,0.664937,-0.648554,0.678431,-0.359801,-0.0376152,0.935972,0.273425,0.394696,1.40847,0.0285848,-0.030302,-0.128007,-0.270401,-0.447541,0.258683,-0.000215839,1.23089,0.52569,0.368609,0.899548,-0.0907013,-0.67499,-0.0638802,-0.267891,-0.137186,-0.350563,0.186161,0.345467,0.79653,0.598407,-0.792715,1.16136,-0.00883177,0.306937,-0.203759,0.455297,-0.13892,0.315282,-0.400647,0.119368,-0.114561,0.532334,0.444572,0.25725,0.16697,-0.184931,0.426742,-1.00149,0.896722,-0.492145,0.812032,-0.00540539,-0.0463515,0.274274,-0.93158,-0.496011],[0.285203,-0.323066,0.479793,-0.311039,0.142027,-0.517188,-0.33291,-0.175259,-0.403187,0.440112,0.428431,-0.481051,-0.0661463,-0.240149,-0.0644268,-0.000902049,0.18175,-0.983933,-0.285018,-0.359114,-0.280744,-0.30212,-0.276661,-0.395192,0.644708,0.097822,-0.201694,0.677743,-0.409291,-0.788396,-0.0750181,0.053234,-0.933707,-0.152586,-0.230133,-0.420447,-0.10516,0.114688,0.0182422,0.406429,-0.283271,-0.481757,-0.0171124,0.195968,0.694795,-0.188026,-0.0491353,-0.265629,-0.287633,0.77121,-0.277667,0.182835,0.110391,-0.324174,0.135028,-0.676077,-0.13897,0.01204,1.0474,0.494589,-0.260338,0.123356,-0.481606,-0.346854],[-0.366613,0.531178,-0.825275,-0.256897,-1.00088,0.184963,0.259476,-1.52145,-1.28355,-0.556492,-0.990826,0.849832,0.594542,-0.359037,-2.09985,-0.596551,-1.34588,-0.777348,-0.506525,0.95148,0.223341,-0.26972,-0.47958,-0.62621,-0.947794,-1.42269,-0.852026,-1.06434,0.622603,0.782035,0.475626,-0.794812,0.742645,-0.1614,-0.124087,-0.276436,-0.342909,-1.10914,-0.0612191,-0.0301207,-0.0455058,-0.342981,-0.554888,-1.06845,-2.2566,-0.477395,-0.377957,-0.522338,-0.996282,-0.468415,-0.131685,-0.511295,-0.734366,-0.201363,-0.711212,1.12562,-0.726527,-1.98725,-1.16303,-1.11347,-0.0421725,-0.451191,0.752822,-0.175021],[-0.0482205,0.0794878,0.308271,-0.329088,-0.360531,0.341033,-0.427019,0.456774,-0.711462,-0.645158,-0.219179,0.328222,0.259317,-0.0961741,-0.159641,-0.227276,-0.594676,-0.361244,-0.34977,0.8379,0.341502,-0.439544,-0.186701,-0.413806,-0.0410537,0.23027,0.337166,-1.0865,0.359686,0.74152,-0.636334,-1.25641,0.776356,0.851816,-0.254383,-0.192096,-0.364537,-0.402634,-0.510906,-0.792186,-0.79096,-0.48567,-0.155055,-0.254967,-0.364987,-0.360355,-0.120767,-0.553365,0.113425,-1.29274,-0.4447,-0.280155,-0.244975,-0.266703,0.0728003,0.868397,-0.575258,0.807179,-0.0321964,0.648735,-0.274538,0.146595,0.639634,0.675142],[-0.453418,-0.499387,-0.250053,-0.282522,-0.567674,0.591377,-0.472967,-0.254271,0.363871,-0.581869,-0.653597,0.398293,0.121507,-0.22153,0.838221,-0.287453,-0.577274,0.102609,-0.35333,0.484901,-0.378649,-0.593155,-0.336475,-0.420561,-0.115554,-0.163389,0.0984459,0.543899,0.101153,-0.0576538,0.710308,-0.249114,-0.101554,-0.0265783,-0.361829,-0.614879,-0.410761,-0.288691,-0.978442,0.514912,0.400246,-0.348444,-0.666283,-0.347253,-0.033,-0.194225,-0.280123,-0.641815,0.0763885,-0.124221,-0.648433,-0.501962,-0.430817,-0.267264,-0.280996,0.0826414,-0.335,0.467687,0.0943748,0.351778,-0.678854,-0.0846215,0.478895,0.516529],[-0.469466,-0.162831,-0.560295,-0.531195,-0.583669,0.559154,-0.11874,-1.14565,-1.49049,-0.296367,-0.464403,0.0952249,0.715826,-0.419915,-0.564736,-0.597146,-1.0253,-0.750864,-0.298905,0.301788,0.134643,-0.350744,-0.0902858,-0.563944,-0.184999,-0.906567,-0.442663,0.0951718,0.416889,0.212933,-0.508,-0.792337,0.521137,-0.196254,-0.204603,-0.363528,-0.50815,-0.726313,-0.144028,-0.64603,-0.84501,-0.40725,-0.587591,-0.334509,-0.888938,-0.248602,-0.431733,-0.417634,-0.745571,-0.430272,-0.443276,-0.372724,-0.336483,-0.446355,-0.415806,0.460769,-0.466685,-1.12273,0.242582,0.110441,-0.506357,-0.117558,0.285153,0.0239619],[-0.0979167,0.152322,-0.683899,-0.675821,-0.712354,0.709985,-0.715004,-0.970566,-0.905585,-0.660486,-0.483896,0.293222,0.562283,-0.318429,-0.117188,-0.552519,-1.17039,-0.466302,-0.350676,0.724651,0.0308875,-0.262992,-0.654415,-0.394142,-0.283084,-0.706542,0.0906517,-0.0766794,0.276173,0.54911,-0.0400224,-0.345131,0.584058,0.541849,-0.450856,-0.317183,-0.339419,-0.379574,-0.654558,-1.0331,-0.281184,-0.598745,-0.230422,-0.551498,-0.162739,-0.472406,-0.546452,-0.26868,0.617973,-0.253331,-0.384209,-0.286011,-0.594451,-0.160598,0.116535,0.534245,-0.797004,0.0241236,-1.0721,-0.907642,-0.59864,-0.239043,0.745181,0.666585],[-0.587538,-0.0652676,0.0126524,-0.494189,-0.314101,1.27621,0.01868,-1.09987,-0.450793,-0.271998,-0.284737,0.809389,0.713977,-0.401768,-1.04971,-0.395866,-0.846887,-0.345204,-0.236933,0.852845,0.529845,-0.484004,-0.157625,-0.121689,-0.0939716,-0.679447,0.0557255,-1.06415,0.419349,0.989926,-1.02456,-0.685257,0.747857,0.432332,-0.361712,-0.234316,-0.447373,-0.438861,0.146717,-0.316965,-0.632902,-0.613565,-0.136716,0.558669,-0.576639,-0.353141,-0.354169,-0.609125,0.185756,-0.692151,-0.434556,-0.448734,-0.423637,-0.306155,0.20524,0.963256,-0.973638,-0.876077,-0.551285,-0.475351,-0.308466,0.000256087,0.838957,1.55728],[-0.347751,-0.437918,0.3536,-0.604528,-0.951738,0.25986,-0.167318,0.140101,-0.748312,0.684058,0.38126,0.209972,-0.18758,-0.304273,-0.18884,-1.12494,-0.200549,-0.342946,-0.50382,0.237035,0.00822182,0.00124511,-0.178563,-0.258634,0.261521,-0.154661,-0.385563,0.118156,-0.614269,-0.116701,-0.382304,-0.742921,-0.140395,0.447832,-0.182055,-0.281258,-0.0657767,-0.0552551,-0.208872,0.361738,-0.00263691,-0.431695,-0.213541,-0.119181,0.196812,-0.325108,-0.379521,-0.0976577,-0.226711,-0.0206765,-0.519227,-0.384613,-0.403488,0.0115021,-0.238122,0.0216885,-0.202666,-0.424045,0.439269,0.345368,-0.168824,0.1781,0.175091,0.355928]],[[-0.589817,-0.370841,0.494859,-0.610877,-0.714653,-0.606977,-0.000141123,-0.808111,0.858701,-0.726597,0.853332,-0.655114,-1.00134,0.708063,-0.406222,0.701852,0.486282,0.355233,0.536686,-0.575029,-0.546099,-0.485979,-0.294649,-0.257906,-0.845374,-0.768347,-0.512502,-0.533794,-0.300943,-0.784273,-0.676357,-0.613323,-0.669067,-0.242979,0.717253,-0.562187,0.740187,-0.217139,0.520941,0.455608,-0.786523,-0.388832,-0.374921,-0.431427,0.000145196,-0.617365,0.728108,-0.508895,-0.545965,0.458142,-0.44291,0.0785929,0.191281,0.734712,-0.342018,0.896433,-0.597211,0.204092,-0.432366,0.181947,-0.386715,-0.636547,0.172902,-0.496427],[-0.788102,-0.438434,-0.133325,-0.749699,-0.853759,-0.453971,-0.6625,-0.706631,0.120211,-0.823578,0.135137,-0.641084,-0.111685,0.431518,-0.673212,-0.0839082,-0.276728,0.0427135,0.0221953,-0.5103,-0.632262,-0.381301,-0.578577,-0.484826,-0.698298,-0.568577,-0.360974,-0.432462,-0.702862,0.00457051,-0.142923,-0.687698,-0.671549,0.411925,0.456589,-0.174974,0.254115,-0.370173,-0.000949378,-0.0642435,-0.517663,-0.188233,-0.087457,-0.398631,-0.310992,-0.400176,0.151828,0.0803745,-0.970541,0.173065,-0.441158,-1.1226,-0.363588,-0.095764,-0.119126,0.529879,-0.32761,-0.370235,-0.636799,-0.70701,0.200971,-0.657331,-0.430853,-0.687417],[-0.326558,-0.19055,-0.516434,-0.65643,-0.625809,0.141383,0.000126123,-0.21125,0.00201673,-0.238153,-0.369583,-0.196723,-0.217094,-0.429793,-0.684297,0.723492,-0.683769,-0.343028,-0.184186,0.114363,-0.831983,-0.0497402,0.161245,0.0570641,-0.303979,-0.146341,-0.732449,0.189693,0.053295,-0.754922,0.0227974,-0.0803063,-0.442478,-0.727934,0.267963,-0.0278681,-0.290476,-0.794957,-0.679193,-0.593273,-0.612761,-0.669436,0.365676,-0.333805,-0.239093,-0.513292,-0.547725,-0.779186,-1.04636,-0.039183,-0.716444,-0.382313,-0.645312,0.0243168,0.0700519,-0.620547,0.134817,0.962745,-0.0152944,-0.574926,-0.667616,-0.2299,-0.566261,-0.0724138],[-0.250487,-0.335817,0.124396,0.404504,0.062782,-0.41759,-0.397423,0.283399,0.177503,0.238887,-0.683847,-0.335987,-0.507439,-0.352222,0.58815,-0.198613,0.064949,-0.466865,-0.869888,-0.303496,0.589625,-0.563258,-0.320924,-0.383634,0.193986,-0.428403,-0.393119,0.016775,-0.0732505,-0.725597,0.0596526,-0.622656,0.00280385,-0.434032,-0.113044,-0.321244,0.0324499,-0.756157,-0.504231,-0.00676389,-0.648796,-0.491482,-0.133663,-0.292868,-0.404817,-0.395899,-0.132084,-0.676969,0.0162361,0.1694,-0.692891,-0.451156,-0.789284,0.292697,-0.353444,-0.321875,0.087803,-0.535325,-0.535196,0.151468,-0.914388,-0.321478,-0.130533,-0.169042],[-0.334982,-0.123493,-0.906806,-0.750296,-0.654967,-0.295101,-0.459053,-0.599612,-0.378712,0.289903,-0.538333,-0.00388585,-0.332227,-0.547635,-0.514819,-0.364414,-1.08267,-0.765437,0.0639562,0.172554,-0.693206,-0.540323,-0.257029,0.237016,0.00265758,0.0214672,-0.542367,0.0117758,-0.0513549,-0.779782,0.256714,-0.143078,-1.08016,-0.579862,-0.224755,0.368633,-0.427695,-0.896211,-0.40338,-0.612936,-0.557232,-0.248924,0.397876,-0.182821,0.0019538,-0.652658,-0.563368,-0.714429,-0.492933,-0.248742,-0.596458,-0.545942,-0.402992,-0.314383,-0.257482,-0.796467,0.437938,-0.0968255,-0.664024,-0.319241,-0.543926,0.00294865,-0.478203,-0.423826],[-0.545854,-0.442299,0.744854,-0.666224,-1.59751,-0.336758,-0.492706,-0.685034,0.617716,-0.558128,0.0460571,-0.878281,-0.225046,0.656215,-0.458892,0.449881,0.235193,0.661221,-0.541014,-0.454139,-0.591736,-0.460488,-0.530315,-0.426818,-0.694852,-0.293848,-0.933908,-0.256591,-0.595097,-0.503358,-0.966018,-0.598854,-0.899294,0.636875,0.388687,-0.452209,0.624347,-0.553129,0.248889,0.532036,-0.524974,-0.581496,-0.432151,-0.3302,-0.534846,-0.665689,0.626709,0.212835,-0.591355,0.435093,-0.391829,-0.732536,-0.396954,0.325134,-0.553534,0.741748,-0.158809,0.0281447,-0.612609,0.137776,-0.226679,-0.396898,0.177357,-0.70474],[-0.365389,-0.647633,0.457817,-0.679923,-0.786568,-0.605154,-0.484578,-0.814147,0.535443,-0.642282,-0.237117,-0.410301,-0.726315,0.270607,-0.5227,0.233931,0.149231,-0.211578,-0.486903,-0.624131,-0.782608,-0.443921,-0.302372,-0.376239,-0.0708175,-0.438547,-0.654546,-0.581392,-0.522753,-0.587493,-0.355644,-0.732481,-1.10721,-0.565465,0.725768,-0.11786,0.564357,-0.718166,-0.0032881,0.196863,-0.745602,-0.462854,-0.162053,-0.504381,-0.462996,-0.526956,0.0867032,-0.394116,-0.95313,0.201784,-0.772863,-0.463094,-0.846435,0.414944,-0.428249,0.618402,-0.434067,-1.23362,-0.435691,0.0508709,-0.900796,-0.334933,0.0215839,-0.453345],[-0.540706,-0.216809,-2.42894,-0.578487,-1.05678,0.237365,-0.235017,-0.562506,-0.467538,-0.552879,-0.388497,0.374883,0.489467,-2.0312,-0.710047,-1.03523,-1.01198,-0.694191,0.620642,0.248126,-0.697219,0.161074,0.228375,0.447861,-0.356741,0.10849,-0.777837,0.254296,0.502804,-0.69677,0.651162,0.814459,-1.28278,-0.410418,-0.310196,0.285477,-0.482529,-0.712065,-0.380073,-0.809547,-0.60663,-0.518365,0.648877,0.215197,-1.06279e-05,-0.483155,-1.65448,-0.55199,-0.231092,-0.192134,-0.437686,-0.641363,-0.722871,-0.631996,0.0541586,-0.729899,0.784654,0.160979,-0.547689,-0.839237,-0.488241,0.193919,-0.807635,-0.0669782],[-0.108347,-0.351273,-0.873238,0.466436,-0.0398904,0.347747,-0.257879,0.0234797,-0.950146,0.295312,-0.502156,0.52197,-0.480509,-0.758062,0.691149,-0.75954,-0.871481,-0.475677,0.315678,0.400603,-0.753011,-0.200425,0.496639,0.384859,0.191133,0.388375,-0.435164,0.740828,0.331898,-0.617597,1.04064,0.519581,-0.178541,-0.784158,-0.616612,0.507761,-0.793589,-0.814975,-0.767002,-0.548826,-0.457565,-0.268706,0.723724,0.126749,-0.651299,-0.580465,-0.826895,-0.472499,-0.0986088,-0.588893,-0.465438,-0.642157,-0.417462,-0.640032,-0.0434049,-0.617907,0.897228,-0.0467345,-0.434223,-0.0858424,-0.712602,0.400928,-0.738714,-0.121292],[-0.521125,-0.159934,-0.330699,0.0211983,-0.254631,-0.134402,-0.437955,-0.100633,-0.129169,0.353936,-0.337074,-0.118527,-0.610844,-0.308493,0.512412,-0.44898,-0.1038,-0.484912,-1.95094,-0.433045,0.0300631,-0.318049,-0.185555,-0.0453261,-0.250202,-0.166739,-0.729157,-0.207212,-0.0550156,-0.657502,-0.170781,-0.894126,-0.319081,-0.389261,0.281839,0.233119,-0.0174293,-0.677736,-0.594923,-0.628246,-0.498655,-0.230462,-0.330035,-0.485114,-0.669314,-0.640108,-0.103222,-0.488569,0.0950283,0.284101,-0.64128,-0.448273,-0.603995,0.00699975,-0.284079,-0.302271,-0.24306,-1.14088,-0.510777,-0.493556,-0.836125,-0.14615,-0.399652,-0.164742],[-0.461612,-0.340949,0.00877976,0.386802,0.0219562,-0.365358,-0.403975,-0.369777,0.0480238,0.450461,-0.382743,0.0213261,-0.481879,-0.26772,0.470542,0.478223,0.0892392,-0.54608,-0.884598,-0.153165,-0.0963135,-0.219294,-0.162714,-0.203329,0.292757,-0.426855,-0.631061,-0.25096,-0.0195354,-0.467363,0.0356894,-0.0273696,-0.376485,-0.38769,0.144327,-0.185067,-0.165729,-0.607022,-0.460105,-0.575771,-0.45255,-0.499362,0.160735,-0.555839,-0.46576,-0.567568,-0.483831,-0.70917,-0.384152,0.184672,-0.655666,-0.553666,-0.679062,0.0504323,-0.171347,-0.634953,0.226891,-0.72888,-0.512136,0.485094,-0.546191,-0.364853,-0.0242746,-0.450725],[-0.538976,-0.656876,0.572272,-0.386812,-0.562781,-0.551843,-0.681511,-0.692138,0.579481,-1.02148,0.0180297,-0.563835,-0.0291852,1.06141,-0.434602,0.494095,0.0780328,0.154646,-0.112112,-0.712504,-0.479545,-0.300599,-0.480461,-0.692558,-0.826873,-0.61812,-0.197646,-0.534833,-0.768798,-0.152039,-0.851298,-0.569715,-0.707869,0.314523,0.81416,-0.279983,0.844185,-0.0506024,0.081081,-0.0673816,-0.489249,-0.502087,-0.432352,-0.728054,0.20384,-0.504145,1.11106,0.0862208,-0.825689,0.483682,0.226878,-1.14226,-0.112336,0.461621,-0.611855,0.399873,-0.75501,-0.247918,-0.760739,-0.168056,0.0305283,-0.643704,0.0214431,-0.788384],[-0.474835,-0.463624,-0.0214511,-0.772331,-1.03933,-0.252011,-0.26113,-0.645067,0.219551,-0.725435,-0.0619388,-0.843509,-0.194829,0.611715,-0.623453,-0.073636,-0.149235,-0.268989,-0.583883,-0.75396,-0.45172,-0.0358869,-0.480482,-0.877849,-0.699478,-0.851583,-0.337148,-0.631947,-0.408995,-0.508457,-0.889092,-0.586476,-0.934915,-0.228053,0.175654,-0.165582,0.579697,-0.451716,-0.722644,-0.573016,-0.34555,-0.336104,-0.228383,-0.514908,-0.18837,-0.335012,0.606254,-0.258671,-0.707142,0.559412,-0.762805,-0.428717,-0.88579,-0.0794714,-0.195713,0.104028,-0.834927,-0.501769,-0.65275,-0.414477,-0.605695,-0.845145,-0.550565,-0.63536],[-0.487183,-0.317286,0.152137,0.0924764,0.0724024,-0.382372,-0.364397,0.175238,0.14596,0.282603,-0.705701,-0.202741,-0.378692,-0.184022,-0.0298831,-0.0775262,0.155252,-0.637232,-0.754575,-0.328088,-0.416894,-0.270952,-0.443307,-0.546357,0.14257,-0.544911,-0.428487,-0.421044,-0.546292,-1.08056,-0.197119,-0.390625,0.0930832,-0.818888,0.0839389,-0.462962,0.299145,-0.526581,-0.798896,-0.63215,-0.383479,-0.450642,-0.0933445,-0.600773,-2.37015e-06,-0.76696,-0.0688324,-0.467899,-0.31124,0.136271,-0.768053,-0.634889,-0.792864,-0.00249818,-0.179893,-0.222944,-0.324013,-0.699925,-0.748052,0.489393,-0.906605,-0.232942,0.201662,-0.221401],[0.208453,-0.269942,-0.639827,-0.173916,0.691534,0.460916,-0.0349617,-0.275222,-0.841342,0.359147,-0.464085,0.777573,-0.146863,-0.716023,-0.29121,-0.920597,-0.885865,-0.667402,-1.06989,0.730443,-0.667949,-0.232947,0.503204,0.369229,0.427857,0.282721,-0.608434,0.542185,0.774814,-0.432916,0.855232,0.374571,0.975986,-0.722331,-0.855084,0.456552,-0.621763,-0.77119,-0.743122,-0.478401,-0.419178,-0.0683252,0.736628,0.151004,3.72355e-05,-0.464402,-0.660352,-0.472213,-0.628156,-0.329078,-0.3958,-0.746565,-0.611533,-0.72638,0.284296,-0.536445,0.724547,-0.426575,-0.58061,-0.428961,-0.500289,0.36764,-0.475331,0.133174],[-0.221561,-0.0948345,-0.375795,0.407981,0.230565,-0.0186608,-0.452759,0.0109545,-0.605245,0.330368,-0.392839,0.238498,-0.540981,-0.494383,0.332706,-0.236088,-0.566243,-0.569888,-0.675894,0.280439,-0.542695,-0.279852,-0.0707902,0.0701458,0.402471,-0.190538,-0.68462,0.0201213,0.143437,-0.716504,0.409724,-0.223337,-0.0647371,-0.382288,-0.152227,0.264545,-0.447687,-1.01285,-0.475918,-0.420519,-0.49135,-0.492636,0.409766,-0.199923,-0.378489,-0.47545,-0.3969,-0.548807,0.180114,-0.0802312,-0.76835,-0.636335,-0.636618,-0.481018,-0.120607,-0.750552,0.48581,-0.602337,-0.775297,0.169518,-0.647505,-0.227508,-0.600801,-0.0220441],[-0.0548193,0.031569,-0.904198,-0.437289,-0.119219,0.208964,-0.446284,0.0543702,-0.958221,0.680017,-0.638329,0.889849,-0.516795,-0.923606,-0.851384,-0.564362,-0.443372,-0.550844,-0.868185,0.631918,-0.75383,0.567871,0.499165,0.505706,1.40755,0.358963,-0.777862,0.670982,0.299071,-0.49343,0.861356,0.729454,0.0947501,-0.584344,-0.551323,0.441519,-1.04028,-0.699211,-0.649075,-0.973174,-0.53351,-0.100564,0.880294,0.109333,5.4531e-05,-0.558018,-0.725878,-0.683387,0.544821,-0.791504,-0.437376,-0.79967,-0.696962,-0.891944,0.497699,-0.75738,0.668412,-0.933713,-0.445454,-0.749816,-0.462538,0.445327,-0.862123,0.766636],[-0.236171,0.183499,-0.8541,0.557752,0.129806,0.215762,-0.0732683,0.5584,-1.04512,0.408315,-0.531032,0.459038,-0.448811,-0.321518,0.725328,-0.422411,-0.645841,-0.787314,0.139725,0.362664,-0.725309,-0.353283,0.362928,0.152164,0.739686,0.252253,-0.746021,0.133126,0.288748,-0.78983,0.677486,-0.0453049,-0.164225,-0.462928,-0.0775409,0.69429,-0.621825,-0.499544,-0.744615,-0.515168,-0.543196,-0.203317,0.11658,-0.0717319,-0.439224,-0.650499,-0.400985,-0.671471,0.653486,-0.295355,-0.418154,-0.68929,-0.689254,-1.01857,-0.422172,-0.380554,0.400782,0.463917,-0.789339,-0.255741,-0.547703,-0.0788118,-0.959316,-0.013596],[-0.446967,-0.48378,0.311019,0.214397,-0.490138,-0.511004,3.83904e-05,-0.368337,0.440118,-0.478146,-0.412504,-0.304398,-0.577854,0.35609,-0.362422,0.412251,0.504632,0.159313,-0.423466,-0.522635,-0.668887,-0.535682,-0.301607,-0.41621,-0.454137,-0.488612,-0.800963,-0.487298,-0.365822,-0.60235,-0.179094,-0.738603,-0.802354,-0.14656,0.416975,-0.411377,0.339716,-0.813404,-0.058387,-0.085357,-0.682013,-0.445201,-0.280093,-0.460673,0.00236454,-0.367066,0.541596,-0.469104,-0.225565,0.401411,-0.380078,-0.744912,-0.641447,0.442533,-0.585821,0.0778461,-0.311626,-0.274613,-0.47494,0.186607,-0.6723,-0.391145,0.320207,-0.368694],[-0.768364,-0.498386,0.376498,-0.77946,-0.892644,-0.0560103,-0.460598,-1.02066,0.062677,-0.972555,-0.167329,-0.713889,-0.231453,0.694468,-0.582936,-0.119431,-0.310104,-0.39362,-0.488444,-0.78345,-0.463799,-0.241424,-0.393257,-0.495232,-0.842792,-0.808633,-0.886715,-0.547167,-0.85003,-0.322216,-0.440054,-0.318723,-0.742002,-1.00968,0.477097,-0.365683,0.574347,0.0694503,-0.377729,-0.119625,-0.549011,-0.517841,-0.238952,-0.520675,-7.71471e-05,-0.494702,0.651424,-0.570383,-0.615314,0.487167,-0.526308,-0.734346,-0.887493,0.355323,-0.115185,0.023899,-0.388966,-0.408068,-0.703886,-0.326495,-0.589673,-0.798264,-0.329142,-0.544001],[-0.760171,-0.0850476,0.300508,-0.749256,-0.918906,-0.614337,-0.000614503,-0.895349,-0.277306,-0.629165,0.121105,-0.663669,-0.207723,0.391997,-0.610003,0.290029,-1.15422,0.188987,-0.421834,0.0580018,-0.482866,-0.28263,-0.232,-0.330896,-0.678839,-0.184627,0.139852,0.370796,-0.162893,0.54033,0.0482313,-0.41681,-0.875932,0.115316,0.132859,-0.0675098,-0.345864,-0.137954,-0.245147,0.2219,-0.525007,-0.72425,-0.279718,-0.255508,0.00153858,-0.229417,0.422048,0.200326,-0.846097,-0.122112,-0.213641,0.493373,-0.164257,-0.381645,-0.222168,0.378446,0.176194,-0.273209,-0.377848,-1.0208,0.728977,-0.292969,-0.967047,-0.872905],[-0.730052,-0.290967,0.365034,-0.64552,-1.03064,-0.218522,-0.563048,-0.832263,0.44401,-0.165601,-0.880275,-0.299592,-0.532611,0.233271,-0.740324,0.0898674,0.416646,-0.456155,-0.368946,-0.650433,-0.746567,-0.225244,-0.66629,-0.491346,-0.37615,-0.64472,-0.392875,-0.55726,-0.534,-0.490546,-0.383591,-0.775384,0.468854,-0.377832,0.446673,-0.151707,0.428042,-0.422069,-0.460155,0.221405,-0.662565,-0.324372,-0.14588,-0.675577,-0.586742,-0.411342,0.309023,-0.574907,-0.238958,0.412083,-0.54793,-0.527175,-0.776782,0.281477,-0.246506,0.309788,-0.281387,-0.826613,-0.403063,-0.0085885,-0.932936,-0.386492,0.358309,-0.317143],[-0.31188,-0.612325,0.302737,-0.585633,-1.14465,-0.253143,-0.000920663,-0.195798,0.453467,-0.247665,-0.37033,-0.297426,-0.489773,0.260017,-0.66954,0.548491,0.273226,-0.498728,0.300812,-0.177262,-0.447133,-0.351515,-0.289764,-0.370792,-0.0616815,-0.415427,-0.64771,-0.511322,-0.267683,-0.73955,-0.335185,-0.653327,-0.953006,-0.729195,0.615064,-0.182595,0.549252,-0.859522,-0.187934,-0.0236697,-0.571871,-0.226179,-0.515541,-0.443556,-0.031834,-0.429446,0.115906,-0.467881,-0.749852,0.452626,-0.740066,-0.434552,-0.784771,0.482793,-0.52445,0.275635,-0.229976,0.0815994,-0.593533,0.30978,-0.829011,-0.286096,0.591043,-0.63924],[-0.352691,-0.643765,0.311966,-0.958257,-0.953997,-0.500571,-0.356877,-0.346109,0.45104,-0.0821145,-0.81255,-0.278498,-0.689986,-0.101898,0.249622,0.203981,0.151432,-0.59145,-0.292713,-0.332826,-0.496418,-0.358939,-0.53348,-0.435385,0.0055789,-0.587849,-0.691776,-0.443242,-0.411435,-0.635291,-0.519852,-0.461098,-0.989915,-0.371992,0.174404,-0.442616,0.451041,-0.562081,-0.611811,-0.135843,-0.637022,-0.536961,-0.435107,-0.451272,-0.580998,-0.674114,0.203313,-0.485369,-0.464861,0.311118,-0.671257,-0.401663,-0.692604,0.371598,-0.339724,0.0352167,-0.259174,-0.789577,-0.783046,0.534299,-0.932438,-0.355531,0.397418,-0.362177],[-0.761369,-0.223027,0.517585,-0.523605,-0.972075,-0.240546,-0.0989639,-0.529198,-0.0419182,-0.88294,0.3075,-0.388207,0.857245,-0.147074,-0.630637,0.507543,-0.800201,0.718537,-0.268955,0.0165661,-0.740288,-0.27911,-0.303591,0.125957,-0.595893,-0.647654,-0.0295236,0.309361,-0.177149,-0.572364,0.195945,0.339878,-0.757625,-0.295442,-0.00145879,-0.37163,-0.39859,-0.370122,0.492147,0.498767,-0.490536,-0.599549,0.0587507,-0.0794364,-0.432724,-0.720773,-0.239406,0.465017,-0.883154,-0.273509,-0.738086,-0.592483,-0.469158,-0.0888704,-0.344692,0.345383,0.477354,0.458944,-0.459257,-0.738532,0.570876,-0.0152489,-0.90607,-0.657533],[-0.309973,-0.118848,-1.10455,-0.761233,-0.62309,0.251277,-0.183499,-0.64554,-0.458041,-0.128808,-0.417141,0.259069,0.174476,-0.97171,-0.492342,-1.0232,-0.798464,-0.624934,0.358,0.26099,-0.452851,-0.383706,0.212775,0.0789888,0.0712444,-0.304891,-0.676244,0.296745,-0.018978,-0.590882,0.347929,0.0200215,-0.0398916,-0.623042,-0.109156,-0.151071,-0.585096,-0.928336,-0.816553,-1.00175,-0.516143,-0.2639,0.595649,-0.107074,-0.223472,-0.64862,-1.05628,-0.698065,-1.3217,-0.291098,-0.485061,-0.645672,-0.448408,-0.152802,0.0929474,-0.650417,0.631141,0.184755,-0.604813,-0.30421,-0.497235,0.227531,-0.732567,-0.355359],[-0.453745,0.233589,-0.378619,-0.480791,-0.889833,0.146443,0.000237964,-0.714003,-0.50216,-0.537,0.202285,-0.0225724,0.708209,0.0692849,-0.7148,-0.026937,-1.31027,-0.808107,1.42915,0.126026,-0.593874,-0.0974026,0.102909,0.0757018,-0.389388,0.200626,0.198097,0.0883956,0.136808,0.335344,-0.267344,0.347309,-1.09922,0.387515,-0.238499,0.292764,-0.683509,0.0882014,0.590071,0.360426,-0.59393,-0.210844,0.461117,0.228367,-3.46213e-05,-0.605416,-0.105523,0.520822,-0.351266,-0.415763,-0.515709,0.373609,0.506195,-0.613407,-0.137603,0.27261,0.477368,1.45765,-0.564887,-0.997722,0.439591,-0.171004,-1.20312,-0.792151],[-0.476855,-0.574908,-1.23384,-1.11801,0.210879,0.94345,-0.550942,-0.529647,-0.907256,-0.138615,-0.266747,0.651487,-0.24171,-0.195528,-0.69672,-0.698554,-0.76201,-0.729601,-0.373781,0.551653,-0.670611,0.784687,0.501521,0.648611,0.596037,-0.412447,-0.818986,0.657769,0.581003,-0.565517,0.79982,0.809676,1.13719,-0.76564,-0.742168,1.4019,-0.930672,-0.603271,-0.690289,-0.687037,-0.711246,-0.422193,0.822583,-0.0865077,-0.574059,-0.592202,-0.457609,-0.528656,-0.405087,-0.791224,-0.686412,-0.527731,-0.600747,-0.807495,1.69161,-0.309429,0.754818,-0.549172,-0.481072,-0.406257,-0.528587,0.503578,-0.540826,0.0750686],[-0.830685,-0.0845115,0.708208,-0.524648,-1.119,-0.366396,-0.310292,-0.723605,0.48343,-0.665424,0.286537,-0.596999,-0.0348601,1.18591,-0.539977,0.193599,-0.745957,0.373099,-0.586872,-0.603821,-0.716011,-0.546515,-0.665791,-0.391064,-0.635799,-0.613681,-0.346246,-0.192689,-0.293171,0.526514,-0.598248,-0.10794,-0.612186,0.196377,0.728536,0.220017,0.792449,-0.26095,0.12411,0.148494,-0.656611,-0.33645,-0.360276,-0.265313,-0.474828,-0.347995,1.12969,0.44971,-0.616832,0.303897,-0.22292,0.269259,-0.0452837,-0.137587,-0.616314,0.759561,-0.583559,-0.107826,-0.69733,-0.786001,0.384196,-0.367368,-0.953381,-0.627767],[-0.485617,-0.5133,0.573658,-0.403404,-0.394903,-0.166198,-0.0174421,-0.644026,0.244345,-0.633405,0.0703433,-0.728013,-0.119088,0.688276,-0.43533,0.48997,-0.130464,-0.7603,-0.118547,-0.612399,-0.789076,-0.445714,-0.49365,-0.424744,-0.910968,-0.586517,-0.842665,-0.684034,-0.538638,-0.525276,-0.62359,-0.691056,-0.703967,-0.803134,0.574025,-0.20384,0.614064,-0.435992,-0.406066,-0.0348647,-0.459076,-0.480021,-0.229351,-0.594313,-0.5039,-0.405027,0.621051,-0.919726,-0.773615,0.439576,-0.794308,0.0493734,-0.39135,0.391017,-0.218939,0.501184,-0.406033,0.0423389,-0.592103,-0.227439,-0.648427,-0.497896,0.136718,-0.801556],[-0.309985,0.04048,-1.50511,-0.0114587,0.314815,-0.137349,-0.00142731,0.0681174,-0.993362,0.505694,-0.582501,0.413752,-0.511285,-0.98916,0.00695618,-0.6093,-0.641116,-0.512241,-0.575319,0.688521,0.0683472,-0.229404,0.0216327,0.092235,0.341116,-0.000109807,-0.67725,0.85495,0.223052,-0.542822,0.929211,-0.0434632,-0.120798,-0.627198,-0.588575,0.200628,-0.437296,-0.654461,-0.607243,-0.49116,-0.434159,-0.202323,0.320899,0.0373052,-0.609494,-0.447027,-0.647393,-0.779806,0.375544,-0.377347,-0.381783,-0.608303,-0.430911,-1.13006,-0.601659,-0.814857,1.03932,-0.302413,-0.43952,-0.507733,-0.749503,-0.109047,-0.996873,-0.0178506],[-0.473512,0.755589,-0.553604,-0.791463,-1.08337,0.288338,-0.346738,-0.476413,-0.252984,-0.713059,-0.0822648,0.195068,-0.656283,0.119621,-0.713036,-1.11481,-1.18001,-0.335248,0.171299,-0.452524,-0.717566,0.961859,0.404488,-0.534524,0.86376,-0.321306,-0.770923,0.0295954,-0.810902,0.226829,0.144723,-0.607985,-0.896914,-0.67288,-0.199158,1.07746,-0.585198,0.338051,-0.238395,-0.117598,-0.653958,0.904821,0.380634,-0.663662,-0.43177,-0.447476,-0.128803,0.036144,-0.455778,-0.304848,-0.596337,-0.570041,-0.413456,-0.400495,1.39463,0.017948,0.365122,-1.49987,-0.491427,-1.01436,0.367503,0.0954116,-1.11206,0.244456],[-0.493652,-0.505221,0.24583,-0.504305,-0.764258,-0.382253,-0.0305026,-0.783856,0.38756,-0.412803,-0.417152,-0.579423,-0.683517,0.410788,-0.622904,0.129048,-0.342117,-0.69847,-0.815672,-0.54608,-0.67243,-0.454382,-0.269808,-0.545631,-0.662123,-0.249041,-0.827714,-0.615271,-0.506234,-0.768853,-0.564061,-0.69454,-0.838961,-0.866354,0.579161,-0.347761,0.562983,-0.937336,-0.728645,-0.276907,-0.662696,-0.743627,-0.503184,-0.299698,-0.336611,-0.458187,0.384054,-1.20521,-0.691088,0.311226,-0.868122,-0.461013,-0.36082,-0.0169733,-0.376294,-0.0806282,-0.55529,-0.224142,-0.579714,-0.318904,-0.698843,-0.593021,-0.238949,-0.683772],[-0.973316,0.558454,-0.279933,-0.711095,-0.938614,-0.0845175,-0.175348,-0.919818,-0.519701,-0.738246,0.165488,-0.205229,0.613205,0.18836,-0.778564,-0.595883,-0.911524,-0.0360041,1.39705,-0.292438,-0.820099,0.354772,-0.270041,-0.53169,-0.631805,-0.539137,0.253839,-0.461343,-0.640975,0.245456,-0.769199,0.0783917,-0.730579,0.223089,0.364421,0.625331,-0.394087,0.216658,0.152129,-0.103987,-0.161177,-0.491688,0.256956,-0.21936,0.146595,0.000319638,-0.286035,0.108372,-0.374352,-0.278012,0.0400436,0.201322,0.417355,-0.616381,0.0375212,0.285893,-0.0737602,1.51399,-0.414626,-1.27194,0.315031,0.188569,-1.26227,-0.507516],[-0.344843,-0.393447,0.439512,-0.736991,-0.869923,-0.636707,-0.343511,-0.75734,0.482708,-0.00333122,-0.438712,-0.565055,-0.806662,0.172269,-0.798614,0.0886365,-0.0053837,-0.523302,0.0396492,-0.209242,-0.607206,-0.421127,-0.52977,-0.446653,-0.0629018,-0.316588,-0.486409,-0.331087,-0.243557,-0.790793,-0.0194491,-0.708147,-1.12154,-0.81008,0.322443,-0.467783,0.518296,-0.600097,-0.41479,0.0277393,-0.671304,-0.36369,-0.395534,-0.582791,2.2506e-05,-0.643442,0.129541,-0.501124,-1.00692,0.552055,-0.527536,-0.673896,-0.71019,0.435726,-0.343113,-0.000499577,-0.41159,-0.723385,-0.552121,0.380858,-0.977787,-0.349762,0.395756,-0.238897],[-0.289251,-0.401032,0.309304,0.502275,-0.118067,-0.504532,-2.04486e-05,-0.218145,0.465015,-0.333099,-0.514285,-0.385593,-0.730651,0.27813,-0.683179,0.213393,0.500256,-0.199467,-0.675893,-0.322107,-0.602868,-0.607021,-0.556148,-0.374321,-0.282593,-0.222801,-0.459451,-0.191651,-0.523538,-0.656569,-0.426005,-0.530165,-0.581697,-0.545033,0.433574,-0.414533,0.460512,-0.756002,-0.350468,-0.286094,-0.650678,-0.282032,-0.191445,-0.458489,-2.49235e-05,-0.632143,0.32672,-0.683549,-0.5094,0.275227,-0.605087,-0.594709,-0.449754,0.247124,-0.481934,0.269433,-0.219454,-0.393328,-0.591874,0.32519,-0.666549,-0.589347,0.616722,-0.343098],[-0.438993,-0.650619,0.370158,0.42134,0.00526983,-0.346749,-0.354783,-0.337194,0.435942,-0.39564,-0.73211,-0.547728,-0.534657,0.478854,-0.505819,-0.0789402,0.43914,-0.286843,-0.656503,-0.289302,-0.445769,-0.341211,-0.50359,-0.544942,-0.426077,-0.507897,-0.633146,-0.338082,-0.380236,-0.928787,-0.352634,-0.599017,0.427349,-0.435717,0.143299,-0.412365,0.191785,-0.496157,-0.423793,-0.0808894,-0.587322,-0.332239,-0.12683,-0.577526,-0.382846,-0.395935,0.371722,-0.744584,-0.232838,0.490713,-0.479801,-0.58129,-0.526429,0.324858,-0.274614,0.370045,-0.562815,-0.563104,-0.579629,0.690531,-0.879591,-0.476433,0.711279,-0.526823],[-0.363912,0.0481806,0.438869,-0.746796,-0.953691,-0.00506336,-0.314301,-0.918115,-0.424461,-0.638847,0.074527,-0.281399,0.552499,0.196371,-0.519861,0.429147,-0.62592,-0.429582,0.448445,0.14392,-0.465601,-1.00236,-0.0489888,0.349065,-0.385104,-0.282063,-0.384559,0.108584,0.0680919,0.234258,-1.00714,0.673724,-0.578823,0.438799,0.449674,0.272202,-0.360051,-0.212919,0.348965,0.38856,-0.716509,-0.43504,0.303829,-0.123713,-0.036204,-0.618117,-0.103859,0.630254,-0.447524,-0.167545,-0.680714,-0.424953,-0.397267,-0.200976,-0.89439,0.767452,0.0209573,0.371887,-0.774084,-0.854242,0.348134,0.2331,-1.19986,-1.0358],[-0.415849,-0.471999,0.47885,-0.768993,-0.730432,-0.314009,-0.560211,-0.482338,0.263254,-0.369944,-0.78961,-0.461064,-0.754791,0.426437,-0.683084,-0.00881576,0.474722,0.25194,-1.25004,-0.457251,-0.625791,-0.231397,-0.625498,-0.57716,-0.619034,-0.639803,-0.628201,-0.466739,-0.525085,-0.814593,-0.292861,-0.725602,-0.218955,-0.405092,0.641345,-0.424111,0.375808,-0.879499,-0.110046,0.181751,-0.509708,-0.625076,-0.565025,-0.500765,-0.486509,-0.688103,0.3466,-0.427471,-0.217304,0.639747,-0.666511,-0.713241,-0.708447,0.335599,-0.277532,0.38749,-0.320439,-0.892814,-0.639546,-0.0296051,-0.73103,-0.489257,0.398272,-0.536667],[-0.926142,0.0553421,-1.15389,-0.178987,0.241881,0.0831478,-0.380483,-0.215456,-0.745618,-0.0953417,-0.617534,0.559064,-0.608707,-1.10565,-0.0423124,-0.531325,-0.490308,-0.730506,-0.643109,0.497649,-0.353291,0.0221014,0.320769,-0.173927,0.534071,-0.384118,-0.427911,0.928457,-0.125842,-0.720407,0.948203,0.442059,0.420497,-0.768596,-0.880152,0.114624,-0.662656,-0.666704,-0.825266,-0.854594,-0.548106,-0.105475,0.781249,-0.147747,-0.592855,-0.657827,-0.80444,-0.735703,-0.0333675,-0.523519,-0.531533,-0.486038,-0.709016,-0.885117,-0.24591,-0.575497,0.982106,-0.793615,-0.493272,-0.729682,-0.613608,0.161283,-0.827525,-0.0458407],[-0.438303,-0.254645,-1.35607,-0.460326,0.19036,0.1275,-0.321074,-0.219205,-1.04682,0.504649,-0.359821,0.283589,-0.399327,-0.842736,-0.123921,-0.661622,-0.885639,-0.770435,-0.436607,0.503092,-0.0453669,-0.21236,-0.0158248,0.331625,0.352415,0.113784,-0.50708,0.842779,0.415799,-0.519354,0.881313,0.520437,0.053049,-0.804768,-0.454766,0.182421,-0.601891,-0.760176,-0.631363,-0.795311,-0.497044,-0.38945,0.624826,-0.0504426,-0.578334,-0.741497,-1.03123,-0.451755,0.369599,-0.290249,-0.756945,-0.638548,-0.495951,-0.824345,-0.382964,-0.860342,0.818153,-0.275522,-0.695206,-0.940947,-0.584069,0.250382,-0.605191,0.24677],[-0.43366,-0.617166,0.207901,0.216067,0.109197,-0.679292,-0.15196,-0.496498,0.104082,-0.329295,-0.764995,-0.151449,-0.921403,-0.0555152,-0.35975,0.338205,-0.0897441,-0.224362,-0.716556,-0.480169,-0.4458,-0.333349,-0.329785,-0.497689,-0.344287,-0.349932,-0.742995,-0.249005,-0.315351,-0.725389,0.347289,-0.547656,0.0867257,-0.473708,0.280054,-0.44083,0.133668,-0.635149,-0.188714,0.133679,-0.426126,-0.570394,-0.406117,-0.242991,-1.74582e-05,-0.527155,0.19281,-0.545419,-0.618836,-0.103973,-0.712224,-0.540902,-0.569019,0.0368231,-0.35014,0.187579,-0.286677,-0.946527,-0.503375,-0.0647476,-0.884054,-0.432452,0.175914,-0.275822],[-0.403166,-0.32907,0.19701,0.225579,-0.0253215,-0.608545,-0.00986697,-0.351762,0.302949,-0.105751,-0.874354,-0.500921,-0.711727,0.241533,0.221184,0.262861,0.480578,-0.373587,-0.275355,-0.45612,-0.437531,-0.237145,-0.545939,-0.614573,-0.349728,-0.230247,-0.639146,-0.62603,-0.521625,-0.856154,-0.582028,-0.492125,-0.157789,-0.595572,0.256588,-0.399015,0.227216,-0.39278,-0.402845,-0.139373,-0.503016,-0.465136,-0.328034,-0.645667,-0.200628,-0.337997,0.331634,-0.426895,-0.56177,0.481088,-0.518643,-0.515126,-0.623346,0.269923,-0.584172,0.139278,-0.540615,-0.578076,-0.660152,0.0735066,-0.861708,-0.406606,0.491733,-0.391872],[-0.705397,-0.160029,0.42546,-0.531197,-0.00047903,-0.137334,-0.270859,-0.51981,-0.526795,-0.291679,-0.414892,-0.0675867,-0.81786,-0.0426301,-0.446817,-0.320835,-0.448387,-0.708514,-0.87236,-0.163537,-0.409696,-0.0616888,-0.337822,-0.0158261,-0.418943,-0.130227,-0.384232,-0.219522,-0.13768,-0.495527,-0.0107159,-0.0974059,-0.0222698,-0.403974,-0.271227,-0.166036,-0.313656,-0.553586,0.128702,0.10115,-0.737616,-0.283869,-0.00969573,-0.528914,-0.334495,-0.438414,-0.0684207,0.355581,0.14846,0.00251588,-0.583137,-0.683048,-0.609264,-0.263789,-0.0029674,0.289842,-0.066687,-0.933656,-0.463024,-0.46272,-0.61296,-0.260631,-0.269578,-0.293374],[-0.686074,0.27454,-1.08951,-1.00223,-1.06748,0.419855,-0.460862,-0.287485,-1.06248,0.274423,-0.60707,0.516165,-0.269672,-1.16689,-0.785781,-1.02569,-0.738329,-0.893387,-0.259367,0.114031,-0.766323,0.331405,0.286376,0.223155,0.709706,0.0557801,-0.749313,1.0501,0.0480428,-0.860874,1.5376,0.848329,0.907417,-0.576904,-0.636147,-0.157171,-0.891624,-0.779915,-1.02991,-0.80672,-0.526809,-0.118272,1.15247,-0.038326,-0.134545,-0.727631,-1.11053,-0.958579,-0.313229,-0.564367,-0.642868,-0.63731,-0.388917,-0.754518,0.638894,-1.38381,1.30602,-0.642116,-0.774,-0.381952,-0.525144,0.520085,-0.639351,0.186041],[-0.461377,-0.618706,0.00780497,-1.27327,-0.843576,-0.130006,-0.503316,-0.25387,0.11733,0.0776264,-0.781111,-0.512337,-0.665898,-0.209077,0.530436,-0.177473,0.17823,-0.355301,-0.895884,-0.465955,-0.609044,-0.201315,-0.172043,-0.500563,0.333687,-0.247189,-0.716635,-0.359917,-0.419457,-0.656137,-0.339368,-0.325409,-0.144973,-0.483381,0.0145881,-0.327473,0.300112,-0.537244,-0.555162,-0.700731,-0.51298,-0.570924,-0.188714,-0.420542,-0.602287,-0.580106,0.0349764,-0.868559,-0.117557,0.285814,-0.688582,-0.742073,-0.440507,0.308671,-0.0741205,-0.0524985,-0.372823,-0.758198,-0.523475,0.153568,-0.899513,-0.43956,0.16752,-0.335769],[-0.586889,-0.460959,0.29843,-0.0571024,-0.143454,-0.368725,-0.262413,-0.502538,0.515462,-0.228667,-0.684889,-0.334443,-0.552358,0.260332,-0.553795,0.416655,0.437556,-0.452691,-0.185802,-0.460119,-0.465312,-0.437534,-0.520989,-0.652732,-0.220648,-0.528577,-0.492222,-0.621909,-0.387531,-0.670829,-0.543154,-0.514514,-0.66918,-0.363173,0.399687,-0.431817,0.627022,-0.489738,-0.391977,-0.0983534,-0.430202,-0.408704,-0.218217,-0.40971,-0.340172,-0.574203,0.446724,-0.442881,-0.437788,0.395851,-0.6268,-0.699979,-0.691556,0.296586,-0.404868,0.259887,-0.40663,-0.322892,-0.696522,0.225614,-0.974105,-0.438856,0.28993,-0.532478],[-0.489619,-0.311019,0.0806129,-0.919788,-0.662166,-0.324,-0.370964,-0.652224,0.182644,-0.0440467,-0.695402,-0.359996,-0.638909,0.106891,-0.530081,0.342649,0.459814,-0.425187,-0.493024,-0.618927,-0.694491,-0.220487,-0.53266,-0.550734,-0.274469,-0.282205,-0.603798,-0.285543,-0.538433,-0.750859,-0.0877978,-0.565861,-0.128812,-0.695695,0.468985,-0.346977,0.529033,-0.79426,-0.369557,0.0940133,-0.510746,-0.221085,-0.354402,-0.608747,-0.493863,-0.487614,0.167844,-0.912564,-0.396416,0.387206,-0.630461,-0.534601,-0.494619,0.20514,-0.403514,0.0458369,-0.443711,-0.705548,-0.420709,0.272677,-0.712808,-0.261137,0.490814,-0.56286],[-0.706351,0.453213,-0.538051,-0.962627,-0.986688,-0.119947,0.0538304,-0.885537,-0.568406,-0.0618859,0.0767324,-0.283279,0.499773,-0.0294735,-0.750005,-0.201759,-0.783777,-0.0373855,0.545734,0.130758,-0.59729,0.4317,-0.137456,-0.130106,-0.128151,0.341276,0.103368,0.158394,-0.367025,0.125047,-0.0717064,0.178122,-0.99269,0.483934,0.0255362,0.513374,-0.509112,-0.0887662,0.175145,-0.0538003,-0.343231,-0.192017,0.18195,-0.115755,3.35353e-07,0.210856,-0.429164,0.09911,0.0322141,-0.222881,-0.422729,0.547192,-0.538659,-0.666928,0.0647391,0.363458,0.414733,1.2129,-0.686631,-0.952308,0.36315,-0.222534,-1.22696,-0.138151],[-0.135094,-0.208128,-1.12506,-0.0104047,-0.0686456,0.57105,-0.339502,0.213574,-1.11756,0.268035,-0.39607,0.443487,-0.324422,-0.753798,0.0710738,-0.953689,-0.746843,-0.37583,-1.16304,0.584147,-0.0658917,-0.153558,0.244475,0.564424,0.624144,0.0936472,-0.741221,0.767778,0.304522,-0.788781,0.965284,0.575018,0.333058,-0.612528,-0.457416,0.435561,-0.813752,-0.656869,-0.705203,-0.711919,-0.700706,-0.205827,0.670018,-0.153406,-0.515284,-0.379909,-0.860967,-0.425394,-0.135132,-0.757648,-0.709744,-0.635401,-0.714263,-1.02585,0.871365,-0.428008,0.865792,-0.81011,-0.74774,-0.715309,-0.53746,0.433832,-0.79777,0.0595638],[-0.404206,-0.486988,0.184744,0.173877,0.0340437,-0.666885,-3.62845e-05,0.12538,0.159859,-0.119892,-0.729282,-0.598208,-0.708959,-0.1644,-0.32483,0.3232,0.221056,-0.433417,-0.433671,-0.141787,0.232677,-0.33177,-0.396072,-0.128928,-0.146621,-0.170697,-0.488362,-0.325182,-0.327558,-0.549528,0.264421,-0.720674,0.211783,-0.619261,-0.0121787,-0.502905,0.171346,-0.639237,-0.631166,0.00454293,-0.807101,-0.529351,-0.339225,-0.545807,-0.558162,-0.718438,-0.0448795,-0.685361,-0.47438,0.234701,-0.430353,-0.423177,-0.589232,0.184873,-0.612206,-0.0223657,-0.270348,-0.263295,-0.619102,-0.0593109,-0.971603,-0.292117,-0.104713,-0.298243],[-0.609222,-0.612669,0.438523,0.17284,0.161968,-0.467526,-0.550657,0.0671592,0.0884422,0.457316,-0.721349,-0.182663,-0.939806,-0.429935,-0.471004,0.161104,0.277178,-0.259581,-0.327451,-0.512581,-0.663946,-0.461168,-0.492355,-0.431241,0.227694,-0.541378,-0.511748,-0.463629,-0.499212,-0.8058,0.178471,-0.449856,0.168491,-0.725288,0.217336,-0.585357,0.318191,-0.655719,-0.146218,0.249318,-0.395025,-0.228055,-0.249938,-0.645397,-0.0537756,-0.606142,0.205207,-0.706528,0.0548712,0.061077,-0.379707,-0.639737,-0.474447,0.170663,-0.317796,-0.230167,-0.280009,-0.594685,-0.416184,0.354035,-0.719319,-0.285368,-0.0116588,-0.446256],[-0.529554,-0.355551,-0.0523824,-0.787196,-0.292434,-0.182454,-0.575719,-0.853071,-0.0180047,-0.39871,-0.926895,-0.31686,-0.28658,0.0164121,-0.601455,-0.146792,-0.00189996,-0.563863,-0.573631,-0.575201,-0.634762,-0.136819,-0.486107,-0.347698,-0.677211,-0.352604,-0.676216,-0.625113,-0.386894,-1.02232,-0.409132,-0.707357,-0.207703,-0.700427,0.095901,-0.0806868,-0.125814,-0.554869,-0.857973,-0.339951,-0.403907,-0.555407,-0.00446764,-0.582446,-0.426017,-0.541798,0.135164,-0.811777,-0.224122,0.119468,-0.709726,-0.410366,-0.755457,-0.0400334,-0.115564,-0.127528,-0.191904,-0.968515,-0.553357,0.119065,-1.28153,-0.515377,0.0690019,-0.524067],[-0.345761,-0.274876,0.371419,-0.637868,-0.704948,-0.506375,-2.04915e-06,-0.738193,0.803614,-0.681499,0.350171,-0.523483,-0.744112,0.320705,-0.435515,0.570731,0.414367,0.473898,0.676243,-0.337746,-0.453951,-0.302958,-0.487875,-0.631984,-0.940144,-0.378716,-0.596738,-0.30889,-0.501873,-0.674602,-0.487145,-0.397246,-0.719865,-0.262333,0.49415,-0.300971,0.604757,-0.764291,0.781724,0.487463,-0.385948,-0.483671,-0.428772,-0.280007,-6.11118e-07,-0.46919,0.54602,-0.720653,-0.923195,0.343388,-0.580004,-0.746855,-0.345674,0.497538,-0.380639,0.51986,-0.379458,0.267302,-0.233553,0.229122,-0.318918,-0.344835,0.526264,-0.628681],[-0.970856,0.370254,0.211312,-0.453714,-1.19472,-0.0549855,-0.327636,-0.786861,-0.423579,-0.851939,0.402137,-0.407344,0.567756,0.421603,-0.473684,0.271197,-1.25523,0.500047,-0.041658,0.151725,-0.621053,0.167363,-0.0277368,-0.0424639,-0.837549,-0.196594,0.507968,0.469029,0.187129,0.561171,-0.463543,0.436951,-0.421128,0.557263,0.185759,0.384638,-0.351364,-0.300685,0.326199,0.546667,-0.445943,-0.273449,0.158387,0.0714156,-1.9324e-05,-0.243436,0.476938,0.734255,-0.775229,-0.151688,-0.000706046,-0.495816,0.551642,-0.276487,0.00370918,0.674673,-0.274959,0.0493596,-0.707637,-1.10168,0.508764,-0.121648,-1.06606,-0.704027],[-0.689162,-0.53602,0.422153,-0.685432,-0.604409,-0.250997,-0.422317,-0.852011,0.457329,-1.03336,0.114954,-0.76959,0.240757,0.536256,-0.572803,0.418046,-0.135215,-0.192803,0.432012,-0.633394,-0.544778,-0.433798,-0.439545,-0.492073,-1.38754,-0.835848,-0.0409389,-0.558741,-0.78397,-0.32236,-0.615269,-0.651067,-0.770283,-0.157202,0.394688,-0.245115,0.712311,-0.35928,-0.420581,-0.0985577,-0.429387,-0.546655,-0.389927,-0.729713,-0.540879,-0.419867,0.636204,-0.206132,-0.880226,0.293871,-0.694474,-0.391891,-0.343835,0.4199,-0.14593,0.532285,-0.393392,0.404046,-0.682003,-0.741825,-0.474962,-0.654576,-0.0934017,-0.780145],[-0.444797,0.176599,-0.99111,-0.181205,-0.0627325,0.0663987,-0.0624644,-0.24614,-0.544579,0.463845,-0.604637,0.0702879,-0.713056,-1.00775,0.134712,-0.53011,-0.617651,-0.742465,-0.628947,0.561029,-0.407849,-0.389055,0.130703,0.352912,0.0204078,0.220874,-0.532908,0.573831,0.250693,-0.755188,0.264597,-0.130814,-0.0320545,-0.467629,-0.087574,0.0758507,-0.811413,-0.712112,-0.743455,-0.739752,-0.542651,-0.602311,0.354275,-0.134866,-0.693432,-0.379065,-0.952911,-0.749243,0.138079,-0.150147,-0.618223,-0.568417,-0.779345,-0.622817,-0.184707,-0.559217,0.641991,-0.79099,-0.569291,-0.44264,-0.664702,0.270784,-0.920462,0.208262],[-0.55203,-0.223722,-1.34116,-1.28009,-0.70443,0.140673,-0.181608,-0.663115,-0.826357,-0.36356,-0.793289,1.04702,-0.125198,-1.07828,-0.685618,-0.575585,-0.594252,-0.428992,0.511749,0.688073,-0.459449,-0.529094,0.781995,0.605082,0.928824,-0.364919,-0.495705,1.01505,0.412789,-0.541944,1.3737,1.2302,-0.514751,-0.41832,-0.69163,-0.120901,-0.14315,-0.766474,-0.222865,-1.00042,-0.622631,-0.281975,1.06595,0.335814,-0.604971,-0.508101,-0.566993,-0.618004,-0.252304,-0.560745,-0.57298,-0.789264,-0.509861,-0.951915,-0.335775,-1.07438,1.53084,0.204503,-0.587884,-0.665919,-0.559549,0.341264,-0.675678,0.0766051],[-0.831661,-0.199339,-1.14348,-0.294493,0.540496,0.817017,-0.370912,-0.267781,-1.31849,0.0177501,-0.936114,0.620064,-0.825831,-0.0937193,-0.777738,-1.34601,-0.399678,-1.05511,-0.941559,0.125459,-0.485858,0.800891,-0.278438,-0.272782,0.255147,-0.311766,-1.01853,1.08199,-0.345611,-0.770017,1.05227,1.00979,0.736163,-0.82011,-0.401941,1.04569,-0.214963,-0.522802,-0.939945,-1.29071,-0.756974,0.490721,0.361506,-0.7116,-4.47583e-05,-0.737914,-0.115065,-0.953816,-0.366898,0.303569,-0.611971,-0.798722,-0.472927,-1.19638,0.910628,-0.909097,1.23202,-1.06808,-0.600736,-0.51172,-0.700801,0.230266,-0.740302,0.191725],[-0.467082,-0.192318,-1.18939,-0.409788,0.384689,1.07457,-0.321979,0.381388,-1.31439,-0.177426,-0.882116,0.545226,-0.993569,-0.139835,-0.409979,-1.30192,-0.676518,-0.863736,-1.40891,0.0775624,-0.494062,0.630894,0.634009,0.540329,0.409558,-0.329598,-0.823323,1.13142,0.615956,-0.506149,0.748591,0.838642,0.736987,-0.781926,-0.999465,0.721275,-0.160951,-0.614476,-0.991457,-0.93618,-0.681565,0.270886,0.483477,-0.106196,-0.0534249,-0.380857,0.00766843,-0.734191,-0.357942,-0.0260424,-0.570588,-0.524522,-0.588013,-0.996426,0.730882,-1.03646,1.34744,-1.22545,-0.628149,-0.494239,-0.866836,0.263575,-0.706582,0.244358],[-0.401482,-0.488594,0.304336,0.0731515,-0.110124,-0.37229,-0.585303,-0.406397,0.290575,-0.110686,-0.755479,-0.18007,-0.302278,0.20755,-0.743474,0.122755,0.472556,-0.565323,-0.214202,-0.470265,-0.757546,-0.390242,-0.466387,-0.277521,-0.35281,-0.215484,-0.401926,-0.557944,-0.510611,-0.775295,-0.113682,-0.588438,-0.047488,-0.646106,0.582027,-0.350024,0.560461,-0.797264,-0.774142,-0.337921,-0.652188,-0.504899,-0.2841,-0.531986,-0.50609,-0.649667,0.269237,-0.82522,-0.444137,0.451649,-0.385092,-0.705672,-0.589097,0.289155,-0.315443,-0.11457,-0.279078,-0.704401,-0.553523,0.0660115,-1.05767,-0.279399,0.107765,-0.255346],[-0.659535,0.0291647,0.433915,-0.402215,-1.0563,-0.265355,-0.301327,-0.737256,-0.27224,-0.916852,0.276405,-0.141709,-0.147555,0.630375,-0.505133,-0.153438,-1.18164,-0.627638,0.345573,0.097088,-0.464537,-0.0810163,-0.104393,-0.0682875,-0.384652,-0.0790663,0.671807,0.341727,0.356576,0.475981,-0.0979939,0.107352,-0.666196,-0.466246,-0.00351395,0.0656741,-0.440221,-0.124057,0.527521,0.293381,-0.444673,-0.750039,0.232704,0.152055,-2.21238e-05,-0.335093,0.0197572,0.281791,-1.0435,0.098541,0.345432,0.676451,0.582682,-0.333157,0.228471,0.26451,0.239333,0.0633128,-0.542542,-0.751325,0.508828,-0.407976,-1.11311,-0.650751],[-0.741628,-0.597304,0.506273,-0.689472,-0.965372,-0.535611,-0.161525,-0.532394,0.610445,-0.714629,0.110374,-0.591146,0.0707381,1.00053,-0.758355,0.505434,0.214433,0.112456,0.263482,-0.695705,-0.580349,-0.5679,-0.586356,-0.850249,-0.998719,-0.758719,-0.197508,-0.586542,-0.570718,-0.244742,-0.853356,-0.669256,-0.995543,0.0853391,0.649989,-0.229779,0.501522,-0.420127,-0.0414067,0.0171525,-0.28091,-0.637502,-0.610339,-0.652509,0.289358,-0.289218,0.721387,-0.224684,-0.574962,0.633589,0.142499,-0.123527,-0.455677,0.474338,-0.709108,0.623156,-0.733593,0.432838,-0.676736,-0.431044,-0.219227,-0.864364,0.105373,-0.579033],[-0.52714,0.53776,0.83164,-0.767593,-0.521932,0.657606,-0.341446,-0.809652,-0.217242,-0.465473,0.57472,-0.732418,0.390444,0.646635,-0.455519,0.45635,-1.24559,0.213221,0.336083,-0.414396,-0.417797,0.405412,0.00767636,-0.486567,-1.79417,-0.293813,0.312356,-0.285206,0.00142212,0.666668,-1.25563,1.23819,-0.702131,0.425825,0.780607,2.43842,-0.306417,0.377628,0.544965,0.604753,-0.517262,-0.0448869,0.224291,-0.046653,-3.54299e-05,-0.000241031,0.487561,0.633141,-0.542617,-0.358305,0.246472,-0.393847,0.204555,-0.637166,-0.399224,0.737732,-0.806183,0.97775,-0.610506,-1.59329,0.571485,-0.381549,-1.0265,-0.498092]],[[0.351626],[0.273806],[-0.193785],[-0.190767],[-0.427044],[0.00173962],[-0.535722],[0.292226],[0.475443],[-0.0735455],[-0.383975],[-0.19712],[0.272],[0.272168],[-0.0685232],[-0.0433158],[0.0180387],[-0.206478],[-0.149143],[-0.186472],[0.500755],[0.24587],[0.0522115],[-0.142463],[-0.507255],[0.213979],[0.170095],[-0.250688],[0.0317303],[0.45096],[-0.478037],[-0.420698],[-0.418891],[0.282254],[0.327028],[0.149473],[0.283865],[-0.500717],[-0.203722],[-0.14241],[-0.521798],[0.263037],[-0.0541272],[0.359582],[-0.321886],[-0.557246],[0.230767],[0.121195],[-0.241568],[0.182043],[-0.445392],[-0.122772],[-0.220466],[-0.235696],[0.240391],[0.131382],[-0.218027],[-0.231556],[-0.350067],[-0.346788],[0.386359],[-0.20898],[0.189177],[-0.0146716]]],"b":[[-0.852456,-0.210468,-0.671005,-0.629269,-0.313309,-0.816704,-0.871762,0.0641425,0.247628,-0.859129,-0.621363,-0.185585,-0.121175,-0.646335,-0.118992,-0.653702,-0.241234,-0.64177,-0.800908,-0.344674,-0.37221,-1.00401,-0.687405,-0.553803,-0.892354,-0.353182,-0.100568,0.878538,-0.0748845,-0.768395,0.104913,-0.940519,-0.61209,-0.468174,-0.839361,-0.655896,-0.716095,-1.29247,-0.779516,0.0414299,0.803026,-1.00067,-0.841632,-1.04739,0.340477,-0.516557,-0.776041,-0.411061,-0.758656,0.118367,-0.78257,-1.06009,-0.279671,-0.830042,-0.871561,-0.247623,0.0964931,0.436222,0.000409995,0.691105,-0.85897,-1.21177,0.206006,-1.40501],[-0.566178,-0.539412,-0.39253,-1.63981,-0.320729,0.0208756,-0.809235,-0.536679,-0.107468,0.175205,-0.707215,-0.309707,-0.651736,-0.349155,-0.872715,-0.145763,-0.0918342,-0.622048,-0.256767,-0.148568,-0.792519,-0.35409,-0.457751,-0.428904,0.00105637,-0.227293,-0.543416,-0.0814698,-0.432613,-0.980494,0.0935952,-0.220406,-0.376049,-0.54818,0.270568,-0.0407926,-0.0420406,-0.769895,-0.764635,-0.975444,-0.539726,-0.463529,0.263962,-0.618262,-0.565917,-0.744937,-0.263311,-0.889259,-0.599769,0.168323,-0.467296,-0.76116,-0.836492,0.137177,-0.177481,-0.238232,-0.168508,-0.323847,-0.716208,-0.384965,-0.822254,-0.249052,-0.133197,-0.441653],[0.0371743]],"thr":0.5,"min":{"mean radius":6.981,"mean texture":9.71,"mean perimeter":43.79,"mean area":143.5,"mean smoothness":0.06251,"mean compactness":0.01938,"mean concavity":0.0,"mean concave points":0.0,"mean symmetry":0.106,"mean fractal dimension":0.05024,"radius error":0.1115,"texture error":0.3602,"perimeter error":0.757,"area error":6.802,"smoothness error":0.001713,"compactness error":0.002252,"concavity error":0.0,"concave points error":0.0,"symmetry error":0.007882,"fractal dimension error":0.0008948,"worst radius":7.93,"worst texture":12.02,"worst perimeter":50.41,"worst area":185.2,"worst smoothness":0.07117,"worst compactness":0.02729,"worst concavity":0.0,"worst concave points":0.0,"worst symmetry":0.1565,"worst fractal dimension":0.05504},"max":{"mean radius":28.11,"mean texture":39.28,"mean perimeter":188.5,"mean area":2501.0,"mean smoothness":0.1634,"mean compactness":0.3454,"mean concavity":0.4268,"mean concave points":0.2012,"mean symmetry":0.304,"mean fractal dimension":0.09744,"radius error":2.873,"texture error":4.885,"perimeter error":21.98,"area error":542.2,"smoothness error":0.03113,"compactness error":0.1064,"concavity error":0.396,"concave points error":0.05279,"symmetry error":0.07895,"fractal dimension error":0.02984,"worst radius":36.04,"worst texture":49.54,"worst perimeter":251.2,"worst area":4254.0,"worst smoothness":0.2226,"worst compactness":1.058,"worst concavity":1.252,"worst concave points":0.291,"worst symmetry":0.6638,"worst fractal dimension":0.2075},"med":{"mean radius":13.34,"mean texture":18.9,"mean perimeter":86.18,"mean area":546.4,"mean smoothness":0.09524,"mean compactness":0.09228,"mean concavity":0.0594,"mean concave points":0.03334,"mean symmetry":0.1799,"mean fractal dimension":0.0613,"radius error":0.3274,"texture error":1.139,"perimeter error":2.31,"area error":24.87,"smoothness error":0.006261,"compactness error":0.02016,"concavity error":0.02586,"concave points error":0.01091,"symmetry error":0.0187,"fractal dimension error":0.003131,"worst radius":14.92,"worst texture":25.48,"worst perimeter":97.65,"worst area":683.4,"worst smoothness":0.1311,"worst compactness":0.2167,"worst concavity":0.2298,"worst concave points":0.101,"worst symmetry":0.2823,"worst fractal dimension":0.08009},"ex":{"typical benign patient":{"mean radius":12.21,"mean texture":17.53,"mean perimeter":78.18,"mean area":460.3,"mean smoothness":0.08983,"mean compactness":0.07325,"mean concavity":0.03709,"mean concave points":0.02331,"mean symmetry":0.1717,"mean fractal dimension":0.06128,"radius error":0.2589,"texture error":1.13,"perimeter error":1.874,"area error":19.91,"smoothness error":0.00647,"compactness error":0.01647,"concavity error":0.01861,"concave points error":0.009064,"symmetry error":0.01897,"fractal dimension error":0.002788,"worst radius":13.35,"worst texture":22.94,"worst perimeter":87.0,"worst area":547.8,"worst smoothness":0.1234,"worst compactness":0.171,"worst concavity":0.1423,"worst concave points":0.07431,"worst symmetry":0.2688,"worst fractal dimension":0.07712},"typical malignant patient":{"mean radius":17.385,"mean texture":21.520000000000003,"mean perimeter":114.30000000000001,"mean area":940.45,"mean smoothness":0.10255,"mean compactness":0.13185,"mean concavity":0.14905000000000002,"mean concave points":0.08639,"mean symmetry":0.19075,"mean fractal dimension":0.061575000000000005,"radius error":0.5472,"texture error":1.1484999999999999,"perimeter error":3.6795,"area error":59.58,"smoothness error":0.0061365,"compactness error":0.027880000000000002,"concavity error":0.037035,"concave points error":0.0139,"symmetry error":0.017835,"fractal dimension error":0.003741,"worst radius":20.85,"worst texture":29.47,"worst perimeter":139.35,"worst area":1317.5,"worst smoothness":0.14429999999999998,"worst compactness":0.3553,"worst concavity":0.41265,"worst concave points":0.1827,"worst symmetry":0.3109,"worst fractal dimension":0.08689},"test patient 0 (clear benign, true: benign)":{"mean radius":11.41,"mean texture":10.82,"mean perimeter":73.34,"mean area":403.3,"mean smoothness":0.09373,"mean compactness":0.06685,"mean concavity":0.03512,"mean concave points":0.02623,"mean symmetry":0.1667,"mean fractal dimension":0.06113,"radius error":0.1408,"texture error":0.4607,"perimeter error":1.103,"area error":10.5,"smoothness error":0.00604,"compactness error":0.01529,"concavity error":0.01514,"concave points error":0.00646,"symmetry error":0.01344,"fractal dimension error":0.002206,"worst radius":12.82,"worst texture":15.97,"worst perimeter":83.74,"worst area":510.5,"worst smoothness":0.1548,"worst compactness":0.239,"worst concavity":0.2102,"worst concave points":0.08958,"worst symmetry":0.3016,"worst fractal dimension":0.08523},"test patient 1 (clear malignant, true: malignant)":{"mean radius":20.94,"mean texture":23.56,"mean perimeter":138.9,"mean area":1364.0,"mean smoothness":0.1007,"mean compactness":0.1606,"mean concavity":0.2712,"mean concave points":0.131,"mean symmetry":0.2205,"mean fractal dimension":0.05898,"radius error":1.004,"texture error":0.8208,"perimeter error":6.372,"area error":137.9,"smoothness error":0.005283,"compactness error":0.03908,"concavity error":0.09518,"concave points error":0.01864,"symmetry error":0.02401,"fractal dimension error":0.005002,"worst radius":25.58,"worst texture":27.0,"worst perimeter":165.3,"worst area":2010.0,"worst smoothness":0.1211,"worst compactness":0.3172,"worst concavity":0.6991,"worst concave points":0.2105,"worst symmetry":0.3126,"worst fractal dimension":0.07849},"test patient 3 (missed cancer, true: malignant)":{"mean radius":14.42,"mean texture":19.77,"mean perimeter":94.48,"mean area":642.5,"mean smoothness":0.09752,"mean compactness":0.1141,"mean concavity":0.09388,"mean concave points":0.05839,"mean symmetry":0.1879,"mean fractal dimension":0.0639,"radius error":0.2895,"texture error":1.851,"perimeter error":2.376,"area error":26.85,"smoothness error":0.008005,"compactness error":0.02895,"concavity error":0.03321,"concave points error":0.01424,"symmetry error":0.01462,"fractal dimension error":0.004452,"worst radius":16.33,"worst texture":30.86,"worst perimeter":109.5,"worst area":826.4,"worst smoothness":0.1431,"worst compactness":0.3026,"worst concavity":0.3194,"worst concave points":0.1565,"worst symmetry":0.2718,"worst fractal dimension":0.09353}},"design":"2 hidden layers x 64 neurons, learning rate 0.1","meets":false,"version":"1.0","check":{"clear benign":0.0,"clear malignant":1.0,"missed cancer":0.1108},"checkKeys":{"clear benign":"test patient 0 (clear benign, true: benign)","clear malignant":"test patient 1 (clear malignant, true: malignant)","missed cancer":"test patient 3 (missed cancer, true: malignant)"}},"wbcd":{"features":["clump_thickness","cell_size_uniformity","cell_shape_uniformity","marginal_adhesion","single_epithelial_cell_size","bare_nuclei","bland_chromatin","normal_nucleoli","mitoses"],"raw":["clump_thickness","cell_size_uniformity","cell_shape_uniformity","marginal_adhesion","single_epithelial_cell_size","bare_nuclei","bland_chromatin","normal_nucleoli","mitoses"],"dropped":[],"log":{"mitoses":1.0},"mean":[4.38462,3.12821,3.21978,2.82234,3.18864,3.56227,3.42125,2.80769,0.851003],"scale":[2.82947,3.04154,2.99744,2.85157,2.17696,3.63045,2.37937,2.98617,0.38662],"W":[[[-0.368639,0.376069,0.105364,0.256817,-0.531111,-0.698606,-0.0717711,0.454696],[-0.137365,0.0971938,-0.655813,0.579503,0.25552,-0.557147,-0.0663812,-0.677703],[-0.484058,-0.119092,-0.175389,-0.199474,-0.00210829,-0.657583,0.114977,-0.358958],[-0.302362,0.188185,-0.205225,0.027862,-0.00150268,-0.761305,0.409885,-0.989777],[-0.742999,0.388873,0.593974,0.264418,-0.349554,-0.693215,0.454628,-0.118721],[-0.821062,-0.172353,-0.753178,0.581155,-0.443322,-0.166393,0.192591,-0.113354],[-0.264088,-0.515791,0.396106,0.385502,0.393413,0.158007,0.446762,0.394141],[-0.615552,-0.487413,-0.439964,-0.145988,-0.247951,-0.328282,0.49574,-0.446521],[-0.48266,-0.0813883,-0.680824,0.477016,-0.636176,0.345196,0.49793,-0.573823]],[[0.672112,0.575051,-0.858381,0.0135034,-0.923701,-0.000691858,0.54645,0.045301],[0.359454,0.505088,-0.0132238,0.143299,0.696062,0.0271173,0.242293,-0.226861],[0.0986367,0.505013,-0.350397,-0.624842,-0.545119,0.112784,0.0572441,-0.0689156],[0.3303,-0.781514,0.358567,0.17329,0.411364,-0.519789,-0.439213,-0.571976],[0.624565,0.847026,0.328391,0.315246,0.402703,-0.211725,0.668516,-0.0653273],[0.598342,0.844265,-0.391903,-0.566558,-0.284751,-1.4123e-07,0.631425,0.312459],[-0.799358,0.384354,0.342235,-0.490913,0.202174,-0.083742,0.267113,-0.294357],[0.180463,0.58295,0.493793,0.405244,0.945084,-0.31754,0.190774,-0.351006]],[[-0.560518],[-0.45928],[1.34788],[-0.322813],[1.09149],[0.398616],[-0.747787],[0.261977]]],"b":[[-0.263817,0.259233,0.341939,0.297401,0.529217,-0.276161,0.212075,-0.156716],[-0.45756,-0.111343,0.530655,-0.164299,-0.0331014,-0.317498,0.311758,-0.423546],[0.0657941]],"thr":0.4,"min":{"clump_thickness":1.0,"cell_size_uniformity":1.0,"cell_shape_uniformity":1.0,"marginal_adhesion":1.0,"single_epithelial_cell_size":1.0,"bare_nuclei":1.0,"bland_chromatin":1.0,"normal_nucleoli":1.0,"mitoses":1.0},"max":{"clump_thickness":10.0,"cell_size_uniformity":10.0,"cell_shape_uniformity":10.0,"marginal_adhesion":10.0,"single_epithelial_cell_size":10.0,"bare_nuclei":10.0,"bland_chromatin":10.0,"normal_nucleoli":10.0,"mitoses":10.0},"med":{"clump_thickness":4.0,"cell_size_uniformity":1.0,"cell_shape_uniformity":1.0,"marginal_adhesion":1.0,"single_epithelial_cell_size":2.0,"bare_nuclei":1.0,"bland_chromatin":3.0,"normal_nucleoli":1.0,"mitoses":1.0},"ex":{"typical benign patient":{"clump_thickness":3.0,"cell_size_uniformity":1.0,"cell_shape_uniformity":1.0,"marginal_adhesion":1.0,"single_epithelial_cell_size":2.0,"bare_nuclei":1.0,"bland_chromatin":2.0,"normal_nucleoli":1.0,"mitoses":1.0},"typical malignant patient":{"clump_thickness":8.0,"cell_size_uniformity":6.0,"cell_shape_uniformity":7.0,"marginal_adhesion":5.0,"single_epithelial_cell_size":5.0,"bare_nuclei":10.0,"bland_chromatin":6.0,"normal_nucleoli":6.0,"mitoses":1.0},"test patient 75 (clear benign, true: benign)":{"clump_thickness":1.0,"cell_size_uniformity":1.0,"cell_shape_uniformity":1.0,"marginal_adhesion":1.0,"single_epithelial_cell_size":1.0,"bare_nuclei":1.0,"bland_chromatin":2.0,"normal_nucleoli":1.0,"mitoses":1.0},"test patient 88 (clear malignant, true: malignant)":{"clump_thickness":8.0,"cell_size_uniformity":10.0,"cell_shape_uniformity":10.0,"marginal_adhesion":7.0,"single_epithelial_cell_size":10.0,"bare_nuclei":10.0,"bland_chromatin":7.0,"normal_nucleoli":3.0,"mitoses":8.0},"test patient 110 (missed cancer, true: malignant)":{"clump_thickness":7.0,"cell_size_uniformity":4.0,"cell_shape_uniformity":6.0,"marginal_adhesion":4.0,"single_epithelial_cell_size":6.0,"bare_nuclei":1.0,"bland_chromatin":4.0,"normal_nucleoli":3.0,"mitoses":1.0}},"design":"2 hidden layers x 8 neurons, learning rate 0.001","meets":true,"version":"1.0","check":{"clear benign":0.0001,"clear malignant":1.0,"missed cancer":0.3815},"checkKeys":{"clear benign":"test patient 75 (clear benign, true: benign)","clear malignant":"test patient 88 (clear malignant, true: malignant)","missed cancer":"test patient 110 (missed cancer, true: malignant)"}}},"drift":{"rows":[[1,1,1,1,2,1,1,1,1],[3,1,1,1,2,1,3,1,1],[4,3,2,1,3,1,2,1,1],[4,1,1,1,2,1,3,1,1],[3,1,1,1,2,1,1,1,1],[6,10,7,7,6,4,8,10,2],[2,1,1,1,2,1,1,1,1],[1,2,3,1,2,1,3,1,1],[10,4,3,10,3,10,7,1,2],[3,1,1,1,2,1,2,1,1],[10,6,6,2,4,10,9,7,1],[3,3,1,1,2,1,1,1,1],[1,1,3,1,2,1,1,1,1],[10,3,3,1,2,10,7,6,1],[8,7,8,5,5,10,9,10,1],[4,1,1,1,2,1,3,2,1],[3,1,1,1,2,1,1,1,1],[5,3,3,3,6,10,3,1,1],[5,2,1,1,2,1,1,1,1],[8,10,10,10,6,10,10,10,1],[6,1,1,3,2,1,1,1,1],[10,6,6,3,4,5,3,6,1],[10,5,5,6,8,8,7,1,1],[5,2,1,1,2,1,3,1,1],[5,10,6,1,10,4,4,10,10],[1,1,1,1,2,1,1,1,1],[8,7,8,2,4,2,5,10,1],[4,1,1,1,2,1,3,2,1],[2,1,1,1,2,1,1,1,1],[3,1,1,1,2,1,2,3,1],[5,2,4,1,1,1,1,1,1],[7,5,6,3,3,8,7,4,1],[3,1,1,2,2,1,1,1,1],[8,10,10,8,7,10,9,7,1],[5,1,1,1,2,1,1,1,1],[6,1,1,1,1,1,1,1,1],[7,4,5,10,2,10,3,8,2],[5,1,2,1,2,1,1,1,1],[1,1,1,1,2,1,2,1,1],[3,6,4,10,3,3,3,4,1],[5,3,4,1,8,10,4,9,1],[6,3,3,5,3,10,3,5,3],[5,1,1,1,2,1,1,1,1],[3,1,1,1,2,1,3,1,1],[1,1,1,1,2,1,1,1,1],[4,1,1,1,2,1,1,1,1],[5,3,4,3,4,5,4,7,1],[7,8,3,7,4,5,7,8,2],[10,8,8,4,10,10,8,1,1],[4,1,1,1,1,1,2,1,1],[5,10,10,10,10,2,10,10,10],[6,1,1,3,2,1,1,1,1],[3,1,1,2,3,4,1,1,1],[10,10,10,8,6,1,8,9,1],[1,1,1,1,3,1,1,1,1],[4,1,1,1,2,1,3,1,1],[5,7,9,8,6,10,8,10,1],[1,1,3,1,2,1,1,1,1],[3,2,2,1,2,1,2,3,1],[5,1,3,1,2,1,2,1,1],[5,1,1,1,2,1,3,1,1],[7,4,7,4,3,7,7,6,1],[5,1,1,1,2,1,2,1,1],[1,1,1,1,2,1,1,1,1],[10,10,10,10,10,1,8,8,8],[5,10,10,9,6,10,7,10,5],[1,1,1,1,2,1,3,1,1],[5,3,3,2,3,1,3,1,1],[4,1,4,1,2,1,1,1,1],[2,1,1,1,2,1,2,1,1],[5,1,2,1,2,1,3,1,1],[3,1,1,1,2,1,1,1,1],[8,3,8,3,4,9,8,9,8],[2,1,1,1,2,1,1,1,1],[1,1,1,2,2,1,3,1,1],[1,1,1,1,1,1,2,1,1],[10,6,4,3,10,10,9,10,1],[3,1,1,1,3,1,2,1,1],[3,2,2,2,2,1,3,2,1],[5,4,4,5,7,10,3,2,1],[3,1,1,3,2,1,1,1,1],[5,1,1,1,2,1,3,1,1],[5,1,1,1,3,2,2,2,1],[3,1,1,1,2,1,2,1,1],[6,6,7,10,3,10,8,10,2],[3,1,1,1,1,1,2,1,1],[2,1,1,1,2,1,2,1,1],[3,1,1,1,2,1,3,1,1],[8,10,10,7,10,10,7,3,8],[2,1,1,2,2,1,1,1,1],[8,3,4,9,3,10,3,3,1],[1,1,1,1,3,2,2,1,1],[5,1,1,1,2,1,2,2,1],[5,7,4,1,6,1,7,10,3],[5,1,1,1,2,1,2,2,1],[1,2,1,3,2,1,2,1,1],[1,1,3,1,2,1,1,1,1],[4,1,2,1,2,1,2,1,1],[10,7,7,4,5,10,5,7,2],[10,10,10,4,8,1,8,10,1],[3,1,1,1,2,1,1,1,1],[4,1,1,1,2,1,3,1,1],[8,4,4,1,6,10,2,5,2],[4,1,1,1,2,1,1,1,1],[1,1,1,1,2,1,3,1,1],[3,1,1,2,2,1,1,1,1],[6,9,7,5,5,8,4,2,1],[5,5,5,8,10,8,7,3,7],[3,1,1,1,1,1,1,1,1],[10,4,3,10,4,10,10,1,1],[7,4,6,4,6,1,4,3,1],[1,1,1,1,1,1,3,1,1],[4,1,1,1,2,1,3,1,1],[5,10,10,10,6,10,6,5,2],[5,3,2,8,5,10,8,1,2],[5,3,3,3,2,3,4,4,1],[8,10,4,4,8,10,8,2,1],[1,1,3,1,1,1,2,1,1],[7,6,3,2,5,10,7,4,6],[8,10,3,2,6,4,3,10,1],[10,10,10,3,10,10,9,10,1],[5,10,10,3,7,3,8,10,2],[5,2,2,2,2,1,2,2,1],[1,1,1,1,2,1,3,1,1],[10,9,8,7,6,4,7,10,3],[1,1,1,1,2,1,1,1,1],[10,10,10,10,6,10,8,1,5],[1,1,1,1,2,1,1,1,1],[1,1,1,1,2,1,1,1,1],[3,1,1,1,2,1,2,1,1],[2,1,1,1,2,5,1,1,1],[1,1,1,1,1,1,1,1,1],[10,5,6,10,6,10,7,7,10],[4,1,1,1,2,1,1,2,1],[3,3,2,1,2,3,3,1,1],[3,1,1,1,2,1,2,1,1],[5,3,5,5,3,3,4,10,1]],"ref":0.3626373626373626}};
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs = {}, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+const tip = $("#tip");
+function showTip(html, ev) { tip.innerHTML = html; tip.style.opacity = 1; moveTip(ev); }
+function moveTip(ev) { const x = ev.clientX + 14, y = ev.clientY + 14; tip.style.left = Math.min(x, innerWidth - 320) + "px"; tip.style.top = Math.min(y, innerHeight - tip.offsetHeight - 10) + "px"; }
+function hideTip() { tip.style.opacity = 0; }
+function bindTip(node, html) { node.addEventListener("mouseenter", e => showTip(typeof html === "function" ? html() : html, e)); node.addEventListener("mousemove", moveTip); node.addEventListener("mouseleave", hideTip); }
+function initStaticTips() { $$("[data-t]").forEach(n => { if (!n._tip) { n._tip = 1; bindTip(n, () => n.dataset.t); } }); }
+function tabs(id, cb) { const t = $(id); t.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; t.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); cb(b.dataset.v); }); }
+const lrTxt = v => String(v);
+const dname = d => `${d[0]} × ${d[1]}, lr ${lrTxt(d[2])}`;
+const same = (a, b) => a[0] === b[0] && a[1] === b[1] && Math.abs(a[2] - b[2]) < 1e-12;
+
+/* ---------- CRISP-DM cycle ---------- */
+const PH = [
+  ["Business Understanding", "p1", "done", "Problem, reference article and its limits, objectives (recall ≥ 97%), success criteria and risks."],
+  ["Data Understanding", "p2", "done", "WDBC 569 patients × 30 features; WBCD 699 × 9. Class balance, scales, outliers, correlations."],
+  ["Data Preparation", "p3", "done", "Split 80/20, 5 folds, remove 7 duplicate features, log transform skewed ones, scaling. No leakage."],
+  ["Modeling", "p4", "done", "125 designs, Grid vs Taguchi vs Random, finalist re-test. Chosen: 2×64 (WDBC), 2×8 (WBCD)."],
+  ["Evaluation", "p5", "done", "Threshold 0.40 for WBCD (0.50 kept for WDBC), 10-fold CV, test set once: recall 97.9% (WBCD) and 92.9% (WDBC). Article compared on equal terms."],
+  ["Deployment", "p6", "done", "One predictor file per model (identical to phase 5), input checks, explanations, a Streamlit app, a portable JSON copy and a monitoring plan."]];
+(function cycle() {
+  const s = $("#cycle"), cx = 200, cy = 200, R1 = 170, R0 = 92;
+  el("circle", { cx, cy, r: R0 - 6, fill: "#fff", stroke: "#eee" }, s);
+  const t1 = el("text", { x: cx, y: cy - 8, "text-anchor": "middle", "font-size": 22, "font-weight": 700, fill: "#C90C0F" }, s); t1.textContent = "CRISP-DM";
+  const t2 = el("text", { x: cx, y: cy + 16, "text-anchor": "middle", "font-size": 12, fill: "#777" }, s); t2.textContent = "click a phase";
+  PH.forEach((p, i) => {
+    const a0 = (i / 6) * 2 * Math.PI - Math.PI / 2 + 0.03, a1 = ((i + 1) / 6) * 2 * Math.PI - Math.PI / 2 - 0.03;
+    const P = (r, a) => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+    const [x0, y0] = P(R1, a0), [x1, y1] = P(R1, a1), [x2, y2] = P(R0, a1), [x3, y3] = P(R0, a0);
+    const g = el("g", { class: "seg" }, s); g.style.transformOrigin = "200px 200px";
+    const col = p[2] === "done" ? "#C90C0F" : p[2] === "next" ? "#9e9e9e" : "#cfcfcf";
+    el("path", { d: `M${x0},${y0} A${R1},${R1} 0 0 1 ${x1},${y1} L${x2},${y2} A${R0},${R0} 0 0 0 ${x3},${y3} Z`, fill: col, stroke: "#fff", "stroke-width": 3 }, g);
+    const am = (a0 + a1) / 2, [tx, ty] = P((R0 + R1) / 2, am);
+    const n = el("text", { x: tx, y: ty - 6, "text-anchor": "middle", "font-size": 20, "font-weight": 700, fill: "#fff" }, g); n.textContent = i + 1;
+    const words = p[0].split(" ");
+    words.forEach((w, k) => { const t = el("text", { x: tx, y: ty + 12 + k * 12, "text-anchor": "middle", "font-size": 10.5, fill: "#fff" }, g); t.textContent = w; });
+    g.addEventListener("mouseenter", () => info(i)); g.addEventListener("click", () => location.hash = p[1]);
+  });
+  function info(i) { const p = PH[i]; $("#cycleInfo").innerHTML = `<h3>Phase ${i + 1}: ${p[0]}</h3><span class="pill ${p[2] === "done" ? "r" : ""}">${p[2]}</span><p>${p[3]}</p><a href="#${p[1]}">Go to this phase →</a>`; }
+  $("#cycleInfo").innerHTML = `<h3>The project in one cycle</h3><p>CRISP-DM is the standard 6-phase process for data mining projects. All six phases are done.</p><p class="note">Hover a phase on the wheel to see what we did, click to jump to it.</p>`;
+})();
+
+/* ---------- Phase 1 ---------- */
+const ART = [["Only one hidden layer; only the neuron count searched", "We search hidden layers (1–5), neurons (8–128) and learning rate"],
+["Only one search method (Taguchi)", "We compare Grid Search, Random Search and Taguchi fairly"],
+["Data preparation not clearly explained", "Every step documented: removal, log transform, scaling, splitting"],
+["Mixed, unclear validation (70/15/15 with 10-fold)", "Clean stratified cross-validation; test set used only once"],
+["Focus mostly on accuracy", "Focus on recall (catching cancers) and F1"],
+["Tested on one small dataset", "Same approach also applied to a second dataset (WBCD)"]];
+function drawArt(v) { $("#artList").innerHTML = ART.map((a, i) => `<div class="callout ${v == 0 ? "grey" : ""}" data-t="${v == 0 ? "Our fix: " + a[1] : "Article: " + a[0]}">${a[v]}</div>`).join(""); initStaticTips(); }
+tabs("#artTabs", drawArt); drawArt(0);
+$("#bodso").innerHTML = [["Help doctors detect cancer early", "Build a neural network that classifies tumors"], ["Miss as few cancers as possible", "Recall ≥ 97% with a good F1"], ["Find the best design efficiently", "Compare Grid, Random and Taguchi"], ["Reliable, not lucky", "Stratified CV + a second dataset"]]
+  .map((b, i) => `<div class="stat" data-t="DSO${i + 1}: ${b[1]}"><b style="font-size:1rem">BO${i + 1}</b>${b[0]}<div class="note" style="margin-top:6px">→ ${b[1]}</div></div>`).join("");
+
+/* ---------- Phase 2 ---------- */
+const DU = {
+  wdbc: { stats: [["569", "patients"], ["30", "features (10 measures × mean/error/worst)"], ["0", "missing values"], ["171", "rows with an outlier (114 malignant)"]],
+    bal: [357, 212], balNote: "Slightly unbalanced (63/37): a model saying \"benign\" always would get 63% accuracy, so we use recall and stratified splits.",
+    corr: [["worst concave points", .794], ["worst perimeter", .783], ["mean concave points", .777], ["worst radius", .776], ["mean perimeter", .743], ["worst area", .734], ["mean radius", .730], ["mean area", .709]],
+    find: [["Scales from 0.03 to 4,254", "Scale with StandardScaler (fit on training data only)"], ["21 pairs correlated above 0.9 (radius, perimeter, area)", "Remove one feature of each pair above 0.95"], ["Skewed features, outliers mostly malignant (real information)", "Keep outliers; log transform very skewed features"], ["Slight imbalance 63/37", "Stratified split and folds; focus on recall"]] },
+  wbcd: { stats: [["699", "patients"], ["9", "features scored 1–10 by doctors"], ["16", "missing values (bare nuclei)"], ["1–10", "same scale for all features"]],
+    bal: [458, 241], balNote: "Close to WDBC (66/34). Same approach: stratified splits, focus on recall.",
+    corr: [["bare_nuclei", .823], ["cell_shape_uniformity", .819], ["cell_size_uniformity", .818], ["bland_chromatin", .757], ["clump_thickness", .716], ["normal_nucleoli", .712], ["marginal_adhesion", .697], ["mitoses", .423]],
+    find: [["16 missing values in bare_nuclei", "Remove those rows (683 left)"], ["id column", "Drop it"], ["Highest feature correlation 0.91 (size vs shape uniformity)", "No feature removed (below 0.95)"], ["mitoses: ~80% of patients score 1", "Log transform (skewness > 2)"]] }
+};
+function drawDU(k) {
+  const d = DU[k];
+  $("#duStats").innerHTML = d.stats.map(s => `<div class="stat"><b>${s[0]}</b><span>${s[1]}</span></div>`).join("");
+  const tot = d.bal[0] + d.bal[1];
+  $("#duBalance").innerHTML = `<div style="display:flex;height:38px;overflow:hidden;font-size:.85rem;color:#fff;font-weight:600">
+   <div id="bB" style="width:${d.bal[0] / tot * 100}%;background:#9e9e9e;display:flex;align-items:center;justify-content:center">Benign ${(d.bal[0] / tot * 100).toFixed(1)}%</div>
+   <div id="bM" style="width:${d.bal[1] / tot * 100}%;background:#C90C0F;display:flex;align-items:center;justify-content:center">Malignant ${(d.bal[1] / tot * 100).toFixed(1)}%</div></div>`;
+  bindTip($("#bB"), `<b>Benign</b>: ${d.bal[0]} patients`); bindTip($("#bM"), `<b>Malignant</b>: ${d.bal[1]} patients`);
+  $("#duBalNote").textContent = d.balNote;
+  $("#duCorr").innerHTML = d.corr.map(c => `<div class="bar"><span class="lab">${c[0]}</span><div class="track" data-t="<b>${c[0]}</b><br>correlation with malignancy: ${c[1]}"><div class="fill" style="width:${c[1] * 100}%"></div></div><span class="val">${c[1].toFixed(2)}</span></div>`).join("");
+  $("#duFind").innerHTML = d.find.map(f => `<tr><td>${f[0]}</td><td>${f[1]}</td></tr>`).join("");
+  initStaticTips();
+}
+tabs("#duTabs", drawDU); drawDU("wdbc");
+
+/* ---------- Phase 3 ---------- */
+const PREP = [
+  ["1. Split 80 / 20", `<div style="display:flex;height:44px;overflow:hidden;color:#fff;font-weight:600;margin:8px 0">
+   <div style="width:80%;background:#7A7A7A;display:flex;align-items:center;justify-content:center" data-t="Used for every decision: feature removal, transforms, scaling, model search.">Training set: 455 WDBC / 546 WBCD</div>
+   <div style="width:20%;background:#C90C0F;display:flex;align-items:center;justify-content:center" data-t="Locked. Opened only once in phase 5 (Evaluation).">Test: 114 / 137</div></div>
+   <p>Stratified (same malignant share: 37.4% train vs 36.8% test on WDBC), fixed seed 42. Inside the training set: <b>5 stratified folds</b> of 91 patients (364 train / 91 validation), saved so every method uses the same ones.</p>`],
+  ["2. Remove duplicates", `<p>One feature removed from each pair with correlation above 0.95, computed on the training set. <b>WDBC: 30 → 23 features.</b> WBCD: none removed (highest 0.91). Hover a removed feature:</p>
+   <div>${[["mean perimeter", "mean radius", .998], ["mean area", "mean radius", .987], ["perimeter error", "radius error", .975], ["area error", "radius error", .952], ["worst radius", "mean perimeter", .969], ["worst perimeter", "worst radius", .994], ["worst area", "worst radius", .983]].map(x => `<span class="pill r" style="margin:3px;padding:6px 10px;cursor:help" data-t="<b>${x[0]}</b> duplicates <b>${x[1]}</b><br>correlation ${x[2]}">✕ ${x[0]}</span>`).join("")}</div>
+   <p class="note">All 7 are versions of size (radius, perimeter, area): the size information stays through the kept features.</p>`],
+  ["3. Log transform", `<p>Features with skewness above 2 get <b>log(x + c)</b>, with c = 5th percentile of the training values (to avoid log 0). Hover a bar: grey = before, red = after.</p>
+   ${[["concavity error", 5.39, -0.57], ["fractal dimension error", 4.09, 1.02], ["radius error", 3.18, 0.99], ["smoothness error", 2.46, 0.82], ["symmetry error", 2.25, 1.09], ["mitoses (WBCD)", 3.52, 2.61]].map(x => `<div class="bar"><span class="lab">${x[0]}</span><div class="track" data-t="<b>${x[0]}</b><br>skewness before: ${x[1]}<br>after: ${x[2]}" style="background:#f6f6f6"><div class="fill" style="width:${x[1] / 5.5 * 100}%;background:#bbb;position:absolute;top:0;left:0;height:50%"></div><div class="fill" style="width:${Math.max(0, x[2]) / 5.5 * 100}%;position:absolute;bottom:0;left:0;height:50%"></div><div style="position:absolute;top:-3px;bottom:-3px;left:${2 / 5.5 * 100}%;border-left:2px dashed #111"></div></div><span class="val" style="width:90px">${x[1]} → ${x[2]}</span></div>`).join("")}
+   <p class="note">The dashed line is the skewness limit (2). Concavity error ends slightly below 0 (−0.57), so its red bar is empty. Mitoses stays above 2: about 80% of patients have the same score (1), which no transform can spread out.</p>`],
+  ["4. Scaling", `<p><b>StandardScaler</b>: each feature gets mean 0 and standard deviation 1, z = (x − mean) / std. Before, values went from 0.03 to 4,254.</p>
+   <p>In modeling, the scaler sits inside a <span class="term" data-t="A scikit-learn Pipeline chains the scaler and the network, so in every cross-validation round the scaler is fitted on the 4 training parts only.">Pipeline</span> with the network, so it is refitted in every fold: the validation part never influences the scaling.</p>
+   <div class="callout">Order: split → remove duplicates → log transform → scaling. Duplicates go first so we don't transform features we then throw away.</div>`]];
+function drawPrep(i) { $("#prepSteps").innerHTML = PREP.map((p, k) => `<button class="${k == i ? "on" : ""}" data-k="${k}">${p[0]}</button>`).join(""); $("#prepBody").innerHTML = PREP[i][1]; initStaticTips(); }
+$("#prepSteps").addEventListener("click", e => { const b = e.target.closest("button"); if (b) drawPrep(+b.dataset.k); });
+drawPrep(0);
+
+/* ---------- 4.1 network ---------- */
+(function net() {
+  const s = $("#net"); const L = [[23, 7, "#7A7A7A", "Input: 23 measurements"], [64, 8, "#C90C0F", "Hidden layer 1: 64 neurons (ReLU)"], [64, 8, "#C90C0F", "Hidden layer 2: 64 neurons (ReLU)"], [1, 1, "#333", "Output: probability of cancer (sigmoid)"]];
+  const xs = [40, 170, 300, 420], pos = [];
+  L.forEach((l, i) => { const n = l[1], ys = []; for (let k = 0; k < n; k++) ys.push(125 + (k - (n - 1) / 2) * 26); pos.push(ys); });
+  for (let i = 0; i < 3; i++) pos[i].forEach(y0 => pos[i + 1].forEach(y1 => el("line", { x1: xs[i], y1: y0, x2: xs[i + 1], y2: y1, stroke: "#e6e6e6", "stroke-width": .8 }, s)));
+  const desc = ["One patient's 23 prepared measurements (e.g. mean radius, worst concavity).", "Each neuron computes a weighted sum of all inputs + a bias, then ReLU = max(0, z). 23×64+64 = 1,536 parameters.", "Combines the 64 outputs of layer 1. 64×64+64 = 4,160 parameters.", "Weighted sum of the 64 neurons → sigmoid → probability. ≥ 0.5 → malignant. 65 parameters."];
+  L.forEach((l, i) => { pos[i].forEach(y => { const c = el("circle", { cx: xs[i], cy: y, r: 9, fill: l[2], stroke: "#fff", "stroke-width": 2, class: "net-node" }, s); c.style.cursor = "pointer"; bindTip(c, `<b>${l[3]}</b><br>${desc[i]}`); c.addEventListener("mouseenter", () => c.setAttribute("r", 12)); c.addEventListener("mouseleave", () => c.setAttribute("r", 9)); });
+    const t = el("text", { x: xs[i], y: 245, "text-anchor": "middle", "font-size": 11, fill: "#444" }, s); t.textContent = ["23 inputs", "64 neurons", "64 neurons", "P(malignant)"][i]; });
+  const t = el("text", { x: 230, y: 14, "text-anchor": "middle", "font-size": 11.5, fill: "#C90C0F", "font-weight": 700 }, s); t.textContent = "Chosen WDBC design: 2 × 64 · 5,761 learnable weights";
+})();
+
+/* ---------- 4.2 curves ---------- */
+(function curves() {
+  const s = $("#curves"), W = 460, H = 250, m = { l: 46, r: 10, t: 12, b: 34 };
+  const C = [["(1, 8, 0.0001)", "#9e9e9e", "1 × 8, lr 0.0001: tiny steps, very slow"], ["(2, 64, 0.1)", "#C90C0F", "2 × 64, lr 0.1: our choice, fast"], ["(5, 128, 0.1)", "#111", "5 × 128, lr 0.1: too big, unstable"]];
+  const maxE = 300, lo = Math.log10(0.0004), hi = Math.log10(15);
+  const X = e => m.l + (e / maxE) * (W - m.l - m.r), Y = v => m.t + (1 - (Math.log10(v) - lo) / (hi - lo)) * (H - m.t - m.b);
+  [0.001, 0.01, 0.1, 1, 10].forEach(v => { el("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: "#f0f0f0" }, s); const t = el("text", { x: m.l - 5, y: Y(v) + 4, "text-anchor": "end", "font-size": 10, fill: "#888" }, s); t.textContent = v; });
+  [0, 50, 100, 150, 200, 250, 300].forEach(e => { const t = el("text", { x: X(e), y: H - 16, "text-anchor": "middle", "font-size": 10, fill: "#888" }, s); t.textContent = e; });
+  const tx = el("text", { x: (W + m.l) / 2, y: H - 2, "text-anchor": "middle", "font-size": 11, fill: "#555" }, s); tx.textContent = "epoch";
+  const ty = el("text", { x: 12, y: H / 2, "text-anchor": "middle", "font-size": 11, fill: "#555", transform: `rotate(-90 12 ${H / 2})` }, s); ty.textContent = "training error (log)";
+  const paths = {};
+  C.forEach(c => { const v = D.curves[c[0]]; const d = v.map((y, i) => `${i ? "L" : "M"}${X(i + 1).toFixed(1)},${Y(Math.max(y, 0.0004)).toFixed(1)}`).join("");
+    const p = el("path", { d, fill: "none", stroke: c[1], "stroke-width": 2.4 }, s); paths[c[0]] = p;
+    const hit = el("path", { d, fill: "none", stroke: "transparent", "stroke-width": 12 }, s); hit.style.cursor = "crosshair";
+    hit.addEventListener("mousemove", ev => { const r = s.getBoundingClientRect(); const ex = (ev.clientX - r.left) / r.width * W; const e = Math.max(1, Math.min(v.length, Math.round((ex - m.l) / (W - m.l - m.r) * maxE)));
+      showTip(`<b>${c[2]}</b><br>epoch ${e}: error ${v[e - 1].toFixed(4)}<br>stopped after ${v.length} epochs`, ev); });
+    hit.addEventListener("mouseleave", hideTip); });
+  $("#curveBtns").innerHTML = C.map(c => `<button class="btn" data-k="${c[0]}" style="border-color:${c[1]};color:${c[1]}">${c[2]}</button>`).join("<br>");
+  $("#curveBtns").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const on = b.classList.toggle("on");
+    $$("#curveBtns button").forEach(x => { if (x !== b) x.classList.remove("on"); });
+    for (const k in paths) paths[k].setAttribute("opacity", !on || k === b.dataset.k ? 1 : 0.12); });
+})();
+
+/* ---------- 4.3 the 125 grid ---------- */
+let gds = "wdbc", gmode = "all", selected = null;
+function colorFor(v, mn, mx) { const t = Math.max(0, Math.min(1, (v - mn) / (mx - mn))); const t2 = Math.pow(t, 2.2);
+  const c0 = [253, 224, 221], c1 = [183, 28, 28], c2 = [74, 0, 0]; let c;
+  if (t2 < .6) { const u = t2 / .6; c = c0.map((a, i) => a + (c1[i] - a) * u); } else { const u = (t2 - .6) / .4; c = c1.map((a, i) => a + (c2[i] - a) * u); }
+  return `rgb(${c.map(Math.round).join(",")})`; }
+function inList(L, d) { return L.some(x => same(x, d)); }
+function drawGrid() {
+  const G = D.grid[gds], all = []; G.forEach(a => a.forEach(b => b.forEach(v => all.push(v))));
+  const sorted = [...all].sort((a, b) => b - a), mn = 93, mx = Math.max(...all);
+  $("#lgMin").textContent = "≤ 93%"; $("#lgMax").textContent = mx.toFixed(1) + "%";
+  const tagL = D.tag.concat([D.tagExtra[gds]]), finL = D.finalists[gds].map(f => f.slice(0, 3));
+  let html = "";
+  D.LAYERS.forEach((L, li) => {
+    html += `<div class="board"><h4>${L} hidden layer${L > 1 ? "s" : ""}</h4><div class="cells">`;
+    D.NEURONS.forEach((N, ni) => D.LRS.forEach((lr, ri) => {
+      const d = [L, N, lr], v = G[li][ni][ri];
+      let on = true; if (gmode === "tag") on = inList(tagL, d); if (gmode === "rand") on = inList(D.rand, d); if (gmode === "fin") on = inList(finL, d);
+      const cls = ["cell", on ? "" : "dim", same(d, D.chosen[gds]) ? "mark" : "", selected && same(selected, d) ? "sel" : ""].join(" ");
+      html += `<div class="${cls}" style="background:${colorFor(v, mn, mx)};color:${v < 95 ? "#6E0708" : "#fff"}" data-l="${L}" data-n="${N}" data-r="${lr}" data-v="${v}">${v.toFixed(1)}</div>`;
+    }));
+    html += `</div></div>`;
+  });
+  $("#boards").innerHTML = html;
+  $$("#boards .cell").forEach(c => {
+    const d = [+c.dataset.l, +c.dataset.n, +c.dataset.r], v = +c.dataset.v, rank = sorted.indexOf(v) + 1;
+    const tags = [];
+    if (inList(D.tag, d)) tags.push('<span class="pill r">Taguchi L25</span>');
+    if (same(d, D.tagExtra[gds])) tags.push('<span class="pill r">Taguchi confirmation run</span>');
+    if (inList(D.rand, d)) tags.push('<span class="pill g">Random (seed 42)</span>');
+    const f = D.finalists[gds].find(x => same(x, d)); if (f) tags.push('<span class="pill y">Top-5 finalist</span>');
+    if (same(d, D.best[gds])) tags.push('<span class="pill y">Best search score</span>');
+    if (same(d, D.chosen[gds])) tags.push('<span class="pill y">CHOSEN</span>');
+    bindTip(c, () => `<b>${dname(d)}</b><br>Mean recall: <b>${v.toFixed(1)}%</b> (15 trainings)<br>Rank: ${rank <= 125 ? "#" + rank : ""} of 125${f ? `<br>Re-test with 10 new seeds: <b>${f[4]}%</b>` : ""}<br>${tags.join(" ")}`);
+    c.addEventListener("click", () => { selected = d; drawGrid(); openCV(d, v); document.getElementById("cvCard").scrollIntoView({ behavior: "smooth", block: "start" }); });
+  });
+  const notes = { all: "Grid Search tests all 125 designs: guaranteed to find the best, but the slowest (556 s WDBC, 690 s WBCD).",
+    tag: "Taguchi tests 25 designs from the L25 array (each row and column of the boards covered evenly) + 1 confirmation run of its predicted design.",
+    rand: "Random Search: 26 designs drawn at random (seed 42), same budget as Taguchi. Notice the uneven coverage.",
+    fin: "The 5 best designs (with specificity ≥ 96%) that went to the second test with 10 new seeds." };
+  $("#gNote").textContent = notes[gmode];
+}
+tabs("#gDs", v => { gds = v; selected = null; drawGrid(); openCV(D.chosen[gds], null); });
+tabs("#gMethod", v => { gmode = v; drawGrid(); });
+
+/* ---------- 4.4 CV explorer ---------- */
+let cvTimer = null;
+function openCV(d, v) {
+  const isRealRuns = gds === "wdbc" && same(d, [2, 64, 0.1]);
+  const G = D.grid[gds]; const mean = v != null ? v : G[D.LAYERS.indexOf(d[0])][D.NEURONS.indexOf(d[1])][D.LRS.indexOf(d[2])];
+  $("#cvTitle").innerHTML = `Design <b>${dname(d)}</b> on <b>${gds.toUpperCase()}</b>. Each round: learn on 4 grey parts (364 patients), test on the red part (91). Each round is repeated with 3 seeds.`;
+  $("#cvRows").innerHTML = [0, 1, 2, 3, 4].map(r => `<div class="cvrow" data-r="${r}"><span class="lbl">round ${r + 1}</span>${[0, 1, 2, 3, 4].map(p => `<div class="fold ${p === r ? "test" : ""}">${p === r ? "test" : "learn"}</div>`).join("")}</div>`).join("");
+  let sc = '<div class="h"></div>' + [1, 2, 3, 4, 5].map(r => `<div class="h">round ${r}</div>`).join("");
+  [42, 43, 44].forEach((seed, si) => { sc += `<div class="h">seed ${seed}</div>`;
+    for (let r = 0; r < 5; r++) { const val = isRealRuns ? D.runs[si * 5 + r].toFixed(1) + "%" : "·"; sc += `<div class="s" data-r="${r}" data-t="Training with seed ${seed}, round ${r + 1}: recall on the 91 test patients of part ${r + 1}${isRealRuns ? ": " + val : ""}.">${val}</div>`; } });
+  $("#cvScores").innerHTML = sc; $("#cvAvg").textContent = mean.toFixed(1) + "%";
+  $("#cvNote").innerHTML = isRealRuns ? "These are the <b>real 15 scores</b> of this design. Their spread (91.2% to 100%) is why we average." : "The 15 individual scores were stored only as an average for this design; click the chosen WDBC design (2 × 64, lr 0.1) to see real per-round scores.";
+  $$("#cvRows .cvrow").forEach(row => { row.addEventListener("mouseenter", () => hl(+row.dataset.r)); row.addEventListener("mouseleave", () => hl(null)); });
+  initStaticTips();
+}
+function hl(r) { $$("#cvScores .s").forEach(s => s.classList.toggle("dimmed", r !== null && +s.dataset.r !== r)); $$("#cvRows .cvrow").forEach(x => x.style.opacity = r === null || +x.dataset.r === r ? 1 : .35); }
+$("#cvPlay").addEventListener("click", () => { clearInterval(cvTimer); let r = 0; hl(0); cvTimer = setInterval(() => { r++; if (r > 4) { clearInterval(cvTimer); setTimeout(() => hl(null), 900); return; } hl(r); }, 900); });
+
+/* ---------- 4.5 Taguchi effects ---------- */
+function drawEffects(k) {
+  const s = $("#effects"); s.innerHTML = ""; const E = D.effects[k]; const names = { layers: ["Hidden layers", D.LAYERS], neurons: ["Neurons per layer", D.NEURONS], lr: ["Learning rate", D.LRS] };
+  const all = Object.values(E).flat(), mn = Math.min(...all) - .01, mx = Math.max(...all) + .01;
+  const deltas = Object.fromEntries(Object.entries(E).map(([f, v]) => [f, Math.max(...v) - Math.min(...v)]));
+  const top = Object.entries(deltas).sort((a, b) => b[1] - a[1])[0][0];
+  Object.keys(E).forEach((f, i) => {
+    const x0 = 20 + i * 300, w = 260, y0 = 30, h = 150; const v = E[f];
+    el("rect", { x: x0, y: y0, width: w, height: h, fill: f === top ? "#fdf3f3" : "#fafafa" }, s);
+    const t = el("text", { x: x0 + w / 2, y: 20, "text-anchor": "middle", "font-size": 13, "font-weight": 700, fill: f === top ? "#C90C0F" : "#444" }, s); t.textContent = names[f][0] + (f === top ? "  (matters most)" : "");
+    const X = j => x0 + 25 + j * (w - 50) / 4, Y = val => y0 + 10 + (1 - (val - mn) / (mx - mn)) * (h - 20);
+    el("path", { d: v.map((val, j) => `${j ? "L" : "M"}${X(j)},${Y(val)}`).join(""), fill: "none", stroke: "#C90C0F", "stroke-width": 2.5 }, s);
+    const best = v.indexOf(Math.max(...v));
+    v.forEach((val, j) => { const c = el("circle", { cx: X(j), cy: Y(val), r: j === best ? 8 : 5.5, fill: j === best ? "#fff" : "#C90C0F", stroke: "#C90C0F", "stroke-width": 2.5 }, s); c.style.cursor = "pointer";
+      bindTip(c, `<b>${names[f][0]} = ${names[f][1][j]}</b><br>mean S/N of the 5 L25 trials at this level: ${val.toFixed(3)} dB${j === best ? "<br><b>best level</b>" : ""}`);
+      const lt = el("text", { x: X(j), y: y0 + h + 18, "text-anchor": "middle", "font-size": 11, fill: "#666" }, s); lt.textContent = names[f][1][j]; });
+    const dt = el("text", { x: x0 + w / 2, y: y0 + h + 38, "text-anchor": "middle", "font-size": 11.5, fill: "#444" }, s); dt.textContent = `delta (max − min) = ${deltas[f].toFixed(3)} dB`;
+  });
+  $("#tNote").innerHTML = k === "wdbc" ? "WDBC: the three settings matter about equally. Predicted best = 2 layers, 64 neurons, lr 0.001 → confirmation run gave 95.5%, below the best tested L25 design (4 × 128, lr 0.005: 96.3%) because the settings interact." : "WBCD: the learning rate matters most, with small rates best. Taguchi's final answer (2 × 8, lr 0.001, 97.4%) was exactly the global best.";
+}
+tabs("#tDs", drawEffects);
+
+/* ---------- 4.6 comparison ---------- */
+function drawCmp(k) {
+  $("#cmpBody").innerHTML = D.comparison[k].map(r => `<tr class="${r[7] === 0 ? "hl" : ""}" data-t="${r[0]}: ${r[1]} trials in ${r[6]} s. Gap to the global best: ${r[7]} points (noise level ${D.noise[k]})."><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3].toFixed(2)}%</td><td>${r[4].toFixed(2)}%</td><td>${r[5].toFixed(2)}%</td><td>${r[6]} s</td><td>${r[7].toFixed(2)}${r[7] > 0 ? " (noise)" : ""}</td></tr>`).join("");
+  const r = D.rand100[k];
+  $("#dots").innerHTML = Array.from({ length: 100 }, (_, i) => `<div class="dot ${i < r[3] ? "hit" : ""}" data-t="Draw ${i + 1}: ${i < r[3] ? "found the exact best design" : "found a different design"}"></div>`).join("");
+  $("#dotNote").innerHTML = `<b>${r[3]} of 100</b> random searches found the exact best design.`;
+  $("#r100").innerHTML = `<h4 style="margin:6px 0">Random-100 summary</h4><table><tbody>
+   <tr><td>Mean recall of the chosen design</td><td>${r[0]}%</td></tr><tr><td>Worst draw</td><td>${r[1]}%</td></tr><tr><td>Best draw</td><td>${r[2]}%</td></tr>
+   <tr><td>Within the noise level of the best</td><td>${r[4]}%</td></tr></tbody></table>
+   <div class="callout">26 trials get within the noise of 125, in about a fifth of the time. Taguchi gives one fixed answer, with no luck involved.</div>`;
+  initStaticTips();
+}
+tabs("#cDs", drawCmp);
+
+/* ---------- 4.7 winner's curse ---------- */
+function drawCurse(k) {
+  const s = $("#curse"); s.innerHTML = ""; const F = D.finalists[k]; const W = 760, m = { l: 210, r: 20 };
+  const vals = F.flatMap(f => [f[3], f[4]]), mn = Math.floor(Math.min(...vals) * 2) / 2 - .2, mx = Math.ceil(Math.max(...vals) * 2) / 2 + .1;
+  const X = v => m.l + (v - mn) / (mx - mn) * (W - m.l - m.r);
+  for (let v = Math.ceil(mn * 2) / 2; v <= mx; v += .5) { el("line", { x1: X(v), x2: X(v), y1: 20, y2: 215, stroke: "#f0f0f0" }, s); const t = el("text", { x: X(v), y: 232, "text-anchor": "middle", "font-size": 11, fill: "#888" }, s); t.textContent = v.toFixed(1) + "%"; }
+  const ch = D.chosen[k];
+  F.forEach((f, i) => { const y = 40 + i * 40, isC = same(f, ch), col = isC ? "#C90C0F" : "#7A7A7A";
+    const lt = el("text", { x: m.l - 12, y: y + 4, "text-anchor": "end", "font-size": 12.5, "font-weight": isC ? 700 : 400, fill: isC ? "#C90C0F" : "#333" }, s); lt.textContent = dname(f) + (isC ? "  ← chosen" : "");
+    el("line", { x1: X(f[3]), x2: X(f[4]), y1: y, y2: y, stroke: col, "stroke-width": 2.5 }, s);
+    const a = el("circle", { cx: X(f[3]), cy: y, r: 8, fill: "#fff", stroke: col, "stroke-width": 2.5 }, s);
+    const b = el("circle", { cx: X(f[4]), cy: y, r: 8, fill: col }, s);
+    [a, b].forEach(c => { c.style.cursor = "pointer"; bindTip(c, `<b>${dname(f)}</b><br>First test (3 seeds): ${f[3]}%<br>Second test (10 new seeds): <b>${f[4]}%</b> ± ${f[5]}<br>Specificity ${f[6]}% · F1 ${f[7]}%<br>Drop: ${(f[3] - f[4]).toFixed(2)} points`); }); });
+  const l1 = el("text", { x: m.l, y: 12, "font-size": 11.5, fill: "#555" }, s); l1.textContent = "○ first test (search)     ● second test (10 new seeds)";
+}
+tabs("#wDs", drawCurse);
+
+/* ---------- 4.8 final ---------- */
+$("#finalCards").innerHTML = ["wdbc", "wbcd"].map(k => { const f = D.final[k];
+  return `<div class="card" style="margin:0"><h3>${k.toUpperCase()}: ${f.design}</h3><p class="note">${f.params.toLocaleString()} learnable weights · mean ± std over 10 seeds · threshold 0.5</p>
+  ${f.m.map(r => { const ok = r[3] == null ? null : r[1] >= r[3]; return `<div class="bar"><span class="lab" style="width:100px">${r[0]}</span><div class="track" data-t="<b>${r[0]}</b>: ${r[1]}% ± ${r[2]}${r[3] ? "<br>target ≥ " + r[3] + "% → " + (ok ? "met" : "not yet") : ""}"><div class="fill" style="width:${(r[1] - 90) * 10}%;background:${ok === false ? "#E08486" : "#C90C0F"}"></div>${r[3] ? `<div style="position:absolute;top:-3px;bottom:-3px;left:${(r[3] - 90) * 10}%;border-left:2px dashed #111"></div>` : ""}</div><span class="val">${r[1].toFixed(1)}%</span></div>`; }).join("")}
+  <p class="note">Bars start at 90%. Dashed line = target.</p></div>`; }).join("");
+
+/* ---------- Phase 5: Evaluation ---------- */
+const EV = D.ev, TG = { recall: 97, specificity: 96, f1: 97, accuracy: 97 };
+const MN = { recall: "Recall", specificity: "Specificity", precision: "Precision", f1: "F1-score", accuracy: "Accuracy", roc_auc: "ROC AUC" };
+const npos = k => EV.pts[k].filter(p => p[0] === 1).length, nneg = k => EV.pts[k].filter(p => p[0] === 0).length;
+$("#evFlow").innerHTML = [["Choose the threshold", "training set"], ["10-fold CV", "training set"], ["Freeze everything", "no more changes"], ["Test once", "20% locked set"], ["Compare & explain", "article, criteria, XAI"]]
+  .map((s, i) => `<button class="${i === 3 ? "on" : ""}" style="cursor:default" data-t="Step ${i + 1}: ${s[0]} (${s[1]})">${i + 1}. ${s[0]}<div style="font-weight:400;font-size:.75rem">${s[1]}</div></button>`).join("");
+$("#evStats").innerHTML = [
+  [EV.thr.wbcd.toFixed(2), "chosen threshold, WBCD", `Lowered from 0.50: out-of-fold recall ${(EV.oof.wbcd.recall[9] * 100).toFixed(1)}% → ${(EV.oof.wbcd.recall[EV.oof.wbcd.threshold.findIndex(t => Math.abs(t - EV.thr.wbcd) < 1e-9)] * 100).toFixed(1)}%`],
+  [EV.thr.wdbc.toFixed(2), "threshold kept, WDBC", "No threshold reaches 97% recall with 96% specificity: the default is kept."],
+  [EV.test.wbcd.chosen.recall.toFixed(1) + "%", "test recall, WBCD", `${EV.test.wbcd.chosen.fn} missed cancer out of ${npos("wbcd")}, ${EV.test.wbcd.chosen.fp} false alarms out of ${nneg("wbcd")}`],
+  [EV.test.wdbc.chosen.recall.toFixed(1) + "%", "test recall, WDBC", `${EV.test.wdbc.chosen.fn} missed cancers out of ${npos("wdbc")}, ${EV.test.wdbc.chosen.fp} false alarms out of ${nneg("wdbc")}; accuracy ${EV.test.wdbc.chosen.accuracy.toFixed(1)}%`]]
+  .map(s => `<div class="stat" data-t="${s[2]}"><b>${s[0]}</b><span>${s[1]}</span></div>`).join("");
+
+/* 5.1 threshold explorer */
+let thK = "wbcd";
+const thIdx = t => EV.oof[thK].threshold.findIndex(x => Math.abs(x - t) < 1e-9);
+function barRow(label, v, sd, target, lo, extra) {
+  const ok = target == null ? null : v >= target, w = Math.max(0, Math.min(100, (v - lo) / (100 - lo) * 100));
+  return `<div class="bar"><span class="lab" style="width:100px">${label}</span><div class="track" data-t="<b>${label}</b>: ${v.toFixed(1)}%${sd != null ? " ± " + sd.toFixed(1) : ""}${target ? "<br>target ≥ " + target + "% → " + (ok ? "met" : "not met") : ""}${extra || ""}"><div class="fill" style="width:${w}%;background:${ok === false ? "#E08486" : "#C90C0F"}"></div>${target ? `<div style="position:absolute;top:-3px;bottom:-3px;left:${(target - lo) / (100 - lo) * 100}%;border-left:2px dashed #111"></div>` : ""}</div><span class="val">${v.toFixed(1)}%</span></div>`;
+}
+function drawTh() {
+  const s = $("#thChart"); s.innerHTML = ""; const O = EV.oof[thK], W = 520, H = 300, m = { l: 44, r: 14, t: 16, b: 40 }, lo = 85;
+  const X = t => m.l + (t - 0.05) / 0.9 * (W - m.l - m.r), Y = v => m.t + (100 - Math.max(lo, v)) / (100 - lo) * (H - m.t - m.b);
+  O.threshold.forEach((t, i) => { if (O.recall[i] >= 0.97 && O.specificity[i] >= 0.96) el("rect", { x: X(t) - (X(0.1) - X(0.05)) / 2, y: m.t, width: X(0.1) - X(0.05) + 0.5, height: H - m.t - m.b, fill: "#E4E3E3" }, s); });
+  for (let v = lo; v <= 100; v += 5) { el("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: "#eee" }, s); const t = el("text", { x: m.l - 6, y: Y(v) + 4, "text-anchor": "end", "font-size": 11, fill: "#888" }, s); t.textContent = v + "%"; }
+  [0.1, 0.3, 0.5, 0.7, 0.9].forEach(v => { const t = el("text", { x: X(v), y: H - m.b + 16, "text-anchor": "middle", "font-size": 11, fill: "#888" }, s); t.textContent = v.toFixed(1); });
+  const xl = el("text", { x: (W + m.l) / 2, y: H - 6, "text-anchor": "middle", "font-size": 11.5, fill: "#555" }, s); xl.textContent = "decision threshold (shaded = both targets met)";
+  [[97, "#C90C0F", "recall target 97%"], [96, "#555", "specificity target 96%"]].forEach(([v, c, l]) => { el("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: c, "stroke-dasharray": "5 4" }, s); });
+  [["recall", "#C90C0F"], ["specificity", "#7A7A7A"]].forEach(([k, c]) => {
+    el("polyline", { points: O.threshold.map((t, i) => `${X(t)},${Y(O[k][i] * 100)}`).join(" "), fill: "none", stroke: c, "stroke-width": 2.6 }, s);
+    O.threshold.forEach((t, i) => { const p = el("circle", { cx: X(t), cy: Y(O[k][i] * 100), r: 4, fill: c }, s); p.style.cursor = "pointer";
+      bindTip(p, `<b>Threshold ${t.toFixed(2)}</b><br>Recall ${(O.recall[i] * 100).toFixed(2)}% · Specificity ${(O.specificity[i] * 100).toFixed(2)}%<br>F1 ${(O.f1[i] * 100).toFixed(2)}% · Accuracy ${(O.accuracy[i] * 100).toFixed(2)}%`);
+      p.addEventListener("click", () => { $("#thSlider").value = t; updTh(); }); }); });
+  const cl = el("line", { x1: X(EV.thr[thK]), x2: X(EV.thr[thK]), y1: m.t, y2: H - m.b, stroke: "#C90C0F", "stroke-width": 1.2, "stroke-dasharray": "2 3", "pointer-events": "none" }, s);
+  const ct = el("text", { x: X(EV.thr[thK]) + 4, y: m.t + 12, "font-size": 10.5, fill: "#C90C0F" }, s); ct.textContent = "chosen " + EV.thr[thK].toFixed(2);
+  el("line", { id: "thCursor", x1: 0, x2: 0, y1: m.t, y2: H - m.b, stroke: "#111", "stroke-width": 2, "pointer-events": "none" }, s);
+  const lg = el("text", { x: W - m.r, y: H - m.b - 8, "text-anchor": "end", "font-size": 11, fill: "#555" }, s); lg.textContent = "red = recall · grey = specificity";
+  s._X = X; updTh();
+}
+function updTh() {
+  const t = +$("#thSlider").value, i = thIdx(t), O = EV.oof[thK]; $("#thVal").textContent = t.toFixed(2);
+  const c = $("#thCursor"); if (c) { const x = $("#thChart")._X(t); c.setAttribute("x1", x); c.setAttribute("x2", x); }
+  $("#thBars").innerHTML = ["recall", "specificity", "precision", "f1", "accuracy"].map(k => barRow(MN[k], O[k][i] * 100, k === "recall" ? O.recall_std[i] * 100 : k === "specificity" ? O.specificity_std[i] * 100 : null, TG[k], 85,
+    k === "recall" ? `<br>≈ ${((1 - O.recall[i]) * EV.ntr[thK][1]).toFixed(1)} missed cancers out of the ${EV.ntr[thK][1]} malignant training patients` : k === "specificity" ? `<br>≈ ${((1 - O.specificity[i]) * EV.ntr[thK][0]).toFixed(1)} false alarms out of the ${EV.ntr[thK][0]} benign training patients` : "")).join("");
+  const okR = O.recall[i] >= 0.97, okS = O.specificity[i] >= 0.96;
+  $("#thMsg").innerHTML = okR && okS ? `<b>Both targets met</b> at ${t.toFixed(2)}.${Math.abs(t - EV.thr[thK]) < 1e-9 ? " This is the chosen threshold: the highest one that meets both." : t < EV.thr[thK] ? " But a higher threshold also meets both with fewer false alarms." : ""}`
+    : `${okR ? "Recall target met" : "<b>Recall below 97%</b>"} · ${okS ? "specificity target met" : "<b>specificity below 96%</b>"}.`;
+  initStaticTips();
+}
+tabs("#thDs", k => { thK = k; $("#thSlider").value = 0.5; drawTh(); });
+$("#thSlider").addEventListener("input", updTh);
+$("#thChosen").addEventListener("click", () => { $("#thSlider").value = EV.thr[thK]; updTh(); });
+$("#thDefault").addEventListener("click", () => { $("#thSlider").value = 0.5; updTh(); });
+
+/* 5.2 confidence */
+$("#confBox").innerHTML = ["wdbc", "wbcd"].map(k => { const c = EV.conf[k], d = dname(D.chosen[k]);
+  return `<div><h4 style="margin:4px 0">${k.toUpperCase()}: ${d}</h4>
+  <div style="display:flex;height:34px;overflow:hidden;margin:6px 0">
+   <div style="width:${c}%;background:#C90C0F;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600" data-t="${c.toFixed(1)}% of the out-of-fold probabilities are below 0.01 or above 0.99: the network is (almost) certain. Moving the threshold between 0.05 and 0.95 cannot change these predictions.">${c.toFixed(0)}% almost certain</div>
+   <div style="flex:1;background:#ddd;display:flex;align-items:center;justify-content:center;font-size:.85rem;white-space:nowrap;overflow:hidden" data-t="${(100 - c).toFixed(1)}% of the probabilities are in between: these are the only predictions a threshold can move.">${100 - c >= 8 ? (100 - c).toFixed(0) + "%" : ""}</div></div>
+  <p class="note" style="margin:0">red = probability below 0.01 or above 0.99 · grey = in between (the only predictions a threshold can move)</p>
+  <p class="note">${k === "wdbc" ? "Learning rate 0.1: an <b>overconfident</b> network. Even the cancers it misses get a probability near 0, so lowering the line catches almost nothing more." : "Learning rate 0.001: more nuanced probabilities, so the threshold has room to work."}</p></div>`; }).join("");
+
+/* 5.3 CV10 */
+$("#cvBox").innerHTML = ["wdbc", "wbcd"].map(k => { const C = EV.cv10[k].chosen;
+  return `<div><h4 style="margin:4px 0">${k.toUpperCase()} · threshold ${EV.thr[k].toFixed(2)}</h4>${["recall", "specificity", "f1", "accuracy"].map(m => barRow(MN[m], C[m][0], C[m][1], m === "accuracy" ? 96 : TG[m], 85, "<br>mean ± std over 30 folds")).join("")}</div>`; }).join("");
+
+/* 5.4 test */
+function drawTest(k) {
+  const T = EV.test[k].chosen, thr = EV.thr[k];
+  const cell = (n, lab, tip, bg, fg) => `<div data-t="${tip}" style="background:${bg};color:${fg};padding:12px 6px;text-align:center"><div style="font-size:1.6rem;font-weight:700">${n}</div><div style="font-size:.75rem">${lab}</div></div>`;
+  $("#cmBox").innerHTML = `<div style="display:grid;grid-template-columns:70px 1fr 1fr;gap:5px;font-size:.8rem;align-items:center">
+    <div></div><div style="text-align:center;color:#666">predicted benign</div><div style="text-align:center;color:#666">predicted malignant</div>
+    <div style="color:#666">true benign</div>${cell(T.tn, "correct", `<b>${T.tn} true negatives</b>: benign tumors correctly left alone.`, "#555", "#fff")}${cell(T.fp, "false alarm", `<b>${T.fp} false alarms</b>: benign tumors called malignant → an extra test.`, T.fp ? "#ffe0b2" : "#f3f3f3", "#333")}
+    <div style="color:#666">true malignant</div>${cell(T.fn, "missed cancer", `<b>${T.fn} missed cancers</b>: patients with cancer called benign. The error we fear most.`, T.fn ? "#fdd" : "#f3f3f3", "#C90C0F")}${cell(T.tp, "caught", `<b>${T.tp} cancers caught</b> out of ${T.tp + T.fn}.`, "#C90C0F", "#fff")}</div>`;
+  $("#teScores").innerHTML = ["recall", "specificity", "f1", "accuracy"].map(m => barRow(MN[m], T[m], null, TG[m], 85, m === "recall" ? `<br>one patient = ${(100 / (T.tp + T.fn)).toFixed(1)} points` : m === "specificity" ? `<br>one patient = ${(100 / (T.tn + T.fp)).toFixed(1)} points` : "")).join("");
+  const s = $("#strip"); s.innerHTML = ""; const W = 560, m = { l: 104, r: 14 }, X = p => m.l + 12 + p * (W - m.l - m.r - 24);
+  [[0, "benign", 60], [1, "malignant", 160]].forEach(([c, lab, y]) => { el("rect", { x: m.l, y: y - 38, width: W - m.l - m.r, height: 76, fill: c ? "#fdf3f3" : "#f6f6f6" }, s);
+    const t = el("text", { x: m.l - 8, y: y + 4, "text-anchor": "end", "font-size": 12, fill: "#444" }, s); t.textContent = "true " + lab; });
+  [0, 0.25, 0.5, 0.75, 1].forEach(v => { const t = el("text", { x: X(v), y: 225, "text-anchor": "middle", "font-size": 11, fill: "#888" }, s); t.textContent = v; });
+  const xl = el("text", { x: (W + m.l) / 2, y: 244, "text-anchor": "middle", "font-size": 11.5, fill: "#555" }, s); xl.textContent = "probability of malignancy given by the model";
+  el("line", { x1: X(thr), x2: X(thr), y1: 14, y2: 206, stroke: "#111", "stroke-width": 2 }, s);
+  const tl = el("text", { x: X(thr) + 4, y: 12, "font-size": 11, fill: "#111" }, s); tl.textContent = "threshold " + thr.toFixed(2);
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  EV.pts[k].forEach(([y, p], i) => { const pred = p >= thr ? 1 : 0, err = pred !== y, cy = (y ? 160 : 60) + (rnd() - 0.5) * 64;
+    const c = el("circle", { cx: X(p) + (rnd() - 0.5) * 6, cy, r: err ? 6.5 : 4.2, fill: y ? "#C90C0F" : "#8a8a8a", "fill-opacity": err ? 1 : 0.6, stroke: err ? "#111" : "none", "stroke-width": 2 }, s); c.style.cursor = "pointer";
+    bindTip(c, `<b>Test patient ${i}</b><br>True class: ${y ? "malignant" : "benign"}<br>Probability: ${p.toFixed(3)}<br>Prediction: ${pred ? "malignant" : "benign"} → ${err ? (y ? "<b>missed cancer</b>" : "<b>false alarm</b>") : "correct"}`); });
+  $("#teNote").innerHTML = `Black circles = errors. ${k === "wdbc" ? "Most WDBC dots sit at 0 or 1: the overconfident network. Its missed cancers have probabilities near 0, so no threshold would catch them." : "The one missed cancer is just below the line; the false alarms are benign tumors the model finds very suspicious."} Over 10 trainings with new seeds, the test recall is ${EV.t10[k].recall[0].toFixed(1)}% ± ${EV.t10[k].recall[1].toFixed(1)}.`;
+  initStaticTips();
+}
+tabs("#teDs", drawTest);
+
+/* 5.5 article */
+function drawArt5(k) {
+  const s = $("#artChart"); s.innerHTML = ""; const A = EV.art[k], T = EV.test[k].chosen, C = EV.cv10[k].chosen;
+  const rows = []; if (k === "wdbc") rows.push(["Article (reported, its own protocol)", 99.1, 98.8, 98.7, "#E08486", "Numbers reported by the article, measured with a 70/15/15 split mixed with 10-fold: not comparable with ours."]);
+  rows.push(["Article network 1 × 15, our protocol", A.test.recall, A.test.accuracy, A.cv10acc, "#7A7A7A", `Threshold ${A.thr.toFixed(2)} (same rule) · ${A.fn} missed cancers, ${A.fp} false alarms on the test set · test recall over 10 seeds ${A.t10rec.toFixed(1)}%`]);
+  rows.push([`Our network ${dname(D.chosen[k])}`, T.recall, T.accuracy, C.accuracy[0], "#C90C0F", `Threshold ${EV.thr[k].toFixed(2)} · ${T.fn} missed cancers, ${T.fp} false alarms on the test set · test recall over 10 seeds ${EV.t10[k].recall[0].toFixed(1)}%`]);
+  const W = 760, m = { l: 250, r: 50 }, lo = 85, X = v => m.l + (v - lo) / (100 - lo) * (W - m.l - m.r), cols = [["test recall", 1], ["test accuracy", 2], ["10-fold CV accuracy", 3]];
+  const bh = 12, gh = rows.length * (bh + 3) + 12, yAx = 14 + 3 * gh; s.setAttribute("viewBox", `0 0 760 ${yAx + 22}`);
+  for (let v = lo; v <= 100; v += 5) { el("line", { x1: X(v), x2: X(v), y1: 10, y2: yAx, stroke: "#eee" }, s); const t = el("text", { x: X(v), y: yAx + 15, "text-anchor": "middle", "font-size": 11, fill: "#888" }, s); t.textContent = v + "%"; }
+  cols.forEach(([lab, j], ci) => { const y0 = 14 + ci * gh;
+    const t = el("text", { x: m.l - 10, y: y0 + gh / 2, "text-anchor": "end", "font-size": 12.5, "font-weight": 600, fill: "#333" }, s); t.textContent = lab;
+    rows.forEach((r, ri) => { const y = y0 + ri * (bh + 3); const b = el("rect", { x: X(lo), y, width: Math.max(1, X(Math.max(lo, r[j])) - X(lo)), height: bh, fill: r[4] }, s); b.style.cursor = "pointer";
+      const vt = el("text", { x: X(Math.max(lo, r[j])) + 4, y: y + bh - 2, "font-size": 10.5, fill: "#333" }, s); vt.textContent = r[j].toFixed(1) + "%";
+      bindTip(b, `<b>${r[0]}</b><br>${lab}: ${r[j].toFixed(1)}%<br>${r[5]}`); }); });
+  $("#arNote").innerHTML = rows.map(r => `<span class="pill" style="background:${r[4]};color:#fff">${r[0]}</span>`).join(" ") + "<br>" + (k === "wdbc" ? `Under our strict protocol, the article's network gets ${A.test.recall.toFixed(1)}% test recall, far from the 99.1% it reports: the gap comes from how it was evaluated. Between the two networks, the difference is about one test patient: a second hidden layer gives no clear gain.` : "The article did not use WBCD. Same picture: the two networks are within one patient of each other.");
+}
+tabs("#arDs", drawArt5);
+
+/* 5.6 criteria */
+const pill = v => v === "yes" ? `<span class="pill" style="background:#3F3F3D;color:#fff">✓ met</span>` : v === "no" ? `<span class="pill r">✗ not met</span>` : "–";
+$("#critBody").innerHTML = EV.crit.map(c => `<tr data-t="${c.ds} · ${c.c}: ${c.cv.toFixed(1)}% in 10-fold CV${c.test != null ? ", " + c.test.toFixed(1) + "% on the test set" : ""} (target ${c.t})"><td>${c.ds}</td><td>${c.c}</td><td>${c.t}</td><td>${c.cv.toFixed(1)}%</td><td>${c.test == null ? "–" : c.test.toFixed(1) + "%"}</td><td>${pill(c.mcv)}</td><td>${pill(c.mt)}</td></tr>`).join("");
+
+/* 5.7 importance + errors */
+function drawImp(k) {
+  const I = EV.imp[k], mx = Math.max(...I.map(r => r[1] + r[2]));
+  $("#impBars").innerHTML = I.map(r => `<div class="bar"><span class="lab">${r[0]}</span><div class="track" data-t="<b>${r[0]}</b><br>Drop in ROC AUC when shuffled: ${r[1].toFixed(2)} points ± ${r[2].toFixed(2)}${r[1] <= 0 ? "<br>≈ 0: the model does not need it (other measurements carry the same information)" : ""}"><div class="fill" style="width:${Math.max(0, r[1]) / mx * 100}%"></div></div><span class="val">${r[1].toFixed(2)}</span></div>`).join("");
+  $("#errBody").innerHTML = EV.err[k].sort((a, b) => a[2] - b[2]).map(e => `<tr data-t="Patient ${e[0]}: our model says ${e[2].toFixed(3)}, the article network says ${e[3].toFixed(3)} (threshold ${EV.thr[k].toFixed(2)})"><td>${e[0]}</td><td>${e[1]}</td><td>${e[2].toFixed(3)}</td><td>${e[3].toFixed(3)}</td><td>${e[4]}</td></tr>`).join("");
+  $("#errNote").innerHTML = k === "wdbc" ? "The cancers we miss are also missed by the article's network (probability below 0.5): these patients look benign in their measurements, so the difficulty is in the data." : "The false alarms are benign tumors that both networks find very suspicious.";
+  initStaticTips();
+}
+tabs("#imDs", drawImp);
+
+/* 5.8 decision */
+$("#decBox").innerHTML = `<div class="callout" style="border-color:#3F3F3D;background:#F4F4F3;margin:0"><b>WBCD → Deployment</b><br>Model ${dname(D.chosen.wbcd)} with threshold ${EV.thr.wbcd.toFixed(2)}. Recall target met in CV (${EV.cv10.wbcd.chosen.recall[0].toFixed(1)}%) and on the test set (${EV.test.wbcd.chosen.recall.toFixed(1)}%). Saved as models/wbcd_ann.joblib + models/thresholds.json.</div>
+<div class="callout grey" style="margin:0"><b>WDBC → deployed as a second opinion, limit shown</b><br>A good model (test accuracy ${EV.test.wdbc.chosen.accuracy.toFixed(1)}%, no false alarm) that misses the recall target (${EV.cv10.wdbc.chosen.recall[0].toFixed(1)}% in CV). Main improvement, a new Modeling iteration (CRISP-DM loop): choose the design on recall after threshold tuning, prefer lower learning rates, or calibrate the probabilities.</div>`;
+
+/* ---------- Phase 6: Deployment ---------- */
+$("#depFlow").innerHTML = [
+  ["Raw values", "What the doctor has: 9 scores (WBCD) or 30 image measurements (WDBC)."],
+  ["Input checks", "Missing, non-numeric or negative value → no answer. Value outside the training range → warning."],
+  ["Drop + log", "WDBC: drop the 7 duplicate size features. Log transform of the skewed features with the same shifts as in training."],
+  ["Scaling", "Subtract the training mean and divide by the training standard deviation (the scaler saved in the Pipeline)."],
+  ["Network", "The trained network: 2 × 64 (WDBC) or 2 × 8 (WBCD), ReLU hidden layers, sigmoid output."],
+  ["Threshold", "Probability ≥ 0.50 (WDBC) or ≥ 0.40 (WBCD) → malignant. Within 0.15 of the threshold → flagged borderline."],
+  ["Answer + why", "Benign / malignant, the probability, the remarks and the measurements with the biggest effect."]]
+  .map((s, i) => `<button class="${i >= 2 && i <= 5 ? "on" : ""}" style="cursor:default" data-t="${s[1]}">${i + 1}. ${s[0]}</button>`).join("");
+
+let tryK = "wbcd", tryV = {};
+const sig = z => 1 / (1 + Math.exp(-z));
+function score(M, v) {
+  let a = M.features.map((f, i) => { let x = v[f]; if (M.log[f] != null) x = Math.log(x + M.log[f]); return (x - M.mean[i]) / M.scale[i]; });
+  M.W.forEach((W, l) => { const last = l === M.W.length - 1; a = M.b[l].map((b0, j) => { let s = b0; for (let i = 0; i < a.length; i++) s += a[i] * W[i][j]; return last ? s : Math.max(0, s); }); });
+  return a[0];
+}
+function tryFill() {
+  const M = D.dep[tryK]; $("#tryStart").innerHTML = Object.keys(M.ex).map(k => `<option>${k}</option>`).join("");
+  $("#tryWarn").innerHTML = M.meets ? "" : `<div class="callout" style="margin:8px 0">This WDBC model does <b>not</b> reach the 97% recall target (test recall 92.9%). Use it only as a second opinion.</div>`;
+  tryLoad();
+}
+function tryLoad() {
+  const M = D.dep[tryK]; tryV = { ...M.ex[$("#tryStart").value] };
+  if (tryK === "wbcd") {
+    $("#tryInputs").innerHTML = M.raw.map(f => `<div class="bar"><span class="lab" style="width:170px">${f.replace(/_/g, " ")}</span><input type="range" min="1" max="10" step="1" value="${Math.round(tryV[f])}" data-f="${f}" style="flex:1;accent-color:#C90C0F"><span class="val" id="v_${f}">${Math.round(tryV[f])}</span></div>`).join("");
+    M.raw.forEach(f => tryV[f] = Math.round(tryV[f]));
+  } else {
+    $("#tryInputs").innerHTML = `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px 10px">` + M.raw.map(f => { const dr = M.dropped.includes(f);
+      return `<label style="font-size:.74rem;color:${dr ? "#aaa" : "#444"}" data-t="${dr ? "Not used by the network: duplicate of another size measurement (dropped in phase 3)." : `Training range ${(+M.min[f].toPrecision(4))} to ${(+M.max[f].toPrecision(4))}, typical ${(+M.med[f].toPrecision(4))}`}">${f}${dr ? " (not used)" : ""}<br><input type="number" step="any" value="${+tryV[f].toPrecision(5)}" data-f="${f}" ${dr ? "disabled" : ""} style="width:100%;padding:3px 5px;border:1px solid #ccc;border-radius:5px;font-size:.8rem"></label>`; }).join("") + `</div>`;
+  }
+  $$("#tryInputs input").forEach(inp => inp.addEventListener("input", () => { tryV[inp.dataset.f] = inp.value === "" ? NaN : +inp.value; const s = $("#v_" + inp.dataset.f); if (s) s.textContent = inp.value; tryRun(); }));
+  initStaticTips(); tryRun();
+}
+function tryRun() {
+  const M = D.dep[tryK], bad = M.raw.filter(f => !M.dropped.includes(f) && (isNaN(tryV[f]) || tryV[f] < 0));
+  if (bad.length) { $("#tryProb").textContent = "–"; $("#tryAns").innerHTML = `<span class="pill">no answer</span>`; $("#tryRemarks").innerHTML = `<div class="callout" style="margin:8px 0 0">Missing or negative value: ${bad.join(", ")}</div>`; $("#tryExpl").innerHTML = ""; $("#tryScore").textContent = ""; return; }
+  const z = score(M, tryV), p = sig(z), mal = p >= M.thr;
+  $("#tryProb").textContent = (p * 100).toFixed(p > 0.999 || p < 0.001 ? 2 : 1) + "%";
+  $("#tryAns").innerHTML = `<span class="pill ${mal ? "r" : "g"}" style="font-size:.9rem">${mal ? "MALIGNANT" : "BENIGN"}</span>`;
+  $("#tryThr").style.left = M.thr * 100 + "%"; $("#tryDot").style.left = p * 100 + "%";
+  $("#tryThrTxt").textContent = `Line = threshold ${M.thr.toFixed(2)} · model ${M.design} · predictor v${M.version}`;
+  const out = M.raw.filter(f => !M.dropped.includes(f) && (tryV[f] < M.min[f] || tryV[f] > M.max[f])), rem = [];
+  if (Math.abs(p - M.thr) < 0.15) rem.push("<b>Borderline</b>: close to the threshold, check carefully.");
+  if (out.length) rem.push("Outside the range seen in training: " + out.join(", ") + ".");
+  $("#tryRemarks").innerHTML = rem.map(r => `<div class="callout" style="margin:8px 0 0;font-size:.85rem">${r}</div>`).join("");
+  const eff = M.features.map(f => { const v2 = { ...tryV, [f]: M.med[f] }; return [f, z - score(M, v2)]; }).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 8);
+  const mx = Math.max(...eff.map(e => Math.abs(e[1])), 1e-9);
+  $("#tryExpl").innerHTML = eff.map(([f, e]) => `<div class="bar"><span class="lab" style="width:150px;font-size:.78rem">${f.replace(/_/g, " ")}</span><div class="track" style="background:none;display:flex" data-t="<b>${f}</b>: value ${+(+tryV[f]).toPrecision(4)}, typical ${+M.med[f].toPrecision(4)}<br>Score change if made typical: ${e.toFixed(2)} → ${e > 0 ? "pushes towards malignant" : "pushes towards benign"}"><div style="width:50%;display:flex;justify-content:flex-end">${e < 0 ? `<div style="width:${-e / mx * 100}%;background:#7A7A7A;border-radius:4px 0 0 4px"></div>` : ""}</div><div style="width:50%;border-left:1.5px solid #111">${e > 0 ? `<div style="height:100%;width:${e / mx * 100}%;background:#C90C0F;border-radius:0 4px 4px 0"></div>` : ""}</div></div><span class="val" style="width:44px">${e > 0 ? "+" : ""}${e.toFixed(1)}</span></div>`).join("");
+  const zt = Math.log(M.thr / (1 - M.thr)), zm = score(M, M.med);
+  $("#tryScore").innerHTML = `Red = looks more malignant than a typical patient; grey = more benign. Score: typical patient ${zm.toFixed(1)} → this patient <b>${z.toFixed(1)}</b>; "malignant" from ${zt.toFixed(1)}.`;
+  initStaticTips();
+}
+tabs("#tryDs", k => { tryK = k; tryFill(); });
+$("#tryStart").addEventListener("change", tryLoad);
+
+/* drift */
+function drawDrift() {
+  const k = +$("#drSlider").value; $("#drVal").textContent = (k >= 0 ? "+" : "") + k;
+  const M = D.dep.wbcd; let mal = 0, bord = 0;
+  D.drift.rows.forEach(r => { const v = {}; M.raw.forEach((f, i) => v[f] = Math.min(10, Math.max(1, r[i] + k))); const p = sig(score(M, v)); if (p >= M.thr) mal++; if (Math.abs(p - M.thr) < 0.15) bord++; });
+  const n = D.drift.rows.length, pm = mal / n * 100, pb = bord / n * 100, ref = D.drift.ref * 100, alarm = Math.abs(pm - ref) > 10;
+  const s = $("#drChart"); s.innerHTML = ""; const Y = v => 180 - v * 1.6;
+  el("rect", { x: 40, y: Y(ref + 10), width: 370, height: Y(ref - 10) - Y(ref + 10), fill: "#E4E3E3" }, s);
+  [0, 25, 50, 75, 100].forEach(v => { el("line", { x1: 40, x2: 410, y1: Y(v), y2: Y(v), stroke: "#eee" }, s); const t = el("text", { x: 34, y: Y(v) + 4, "text-anchor": "end", "font-size": 11, fill: "#888" }, s); t.textContent = v + "%"; });
+  [["training (reference)", ref, "#7A7A7A"], ["this batch: called malignant", pm, alarm ? "#C90C0F" : "#3F3F3D"], ["this batch: borderline", pb, "#E08486"]].forEach(([l, v, c], i) => {
+    const x = 70 + i * 120, r = el("rect", { x, y: Y(v), width: 70, height: 180 - Y(v), fill: c }, s); bindTip(r, `<b>${l}</b>: ${v.toFixed(1)}%`);
+    const t = el("text", { x: x + 35, y: Y(v) - 5, "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: "#333" }, s); t.textContent = v.toFixed(0) + "%";
+    const t2 = el("text", { x: x + 35, y: 198, "text-anchor": "middle", "font-size": 10, fill: "#555" }, s); t2.textContent = l.replace("this batch: ", ""); });
+  $("#drMsg").innerHTML = alarm ? `<b>ALARM</b>: ${pm.toFixed(0)}% of the batch called malignant vs ${ref.toFixed(0)}% in training (outside the shaded normal zone). Every score is still between 1 and 10, so only this check sees the drift. A human must look at what changed before trusting the answers.`
+    : `<b>OK</b>: ${pm.toFixed(0)}% called malignant vs ${ref.toFixed(0)}% in training, inside the shaded normal zone.`;
+}
+$("#drSlider").addEventListener("input", drawDrift);
+$("#revBody").innerHTML = [["1. Business Understanding", "Recall ≥ 97% as main goal: a missed cancer costs more than a false alarm"], ["2. Data Understanding", "Correlated size features, skewed features, 16 missing values (WBCD)"],
+  ["3. Data Preparation", "Split first, no leakage; WDBC 30 → 23 features"], ["4. Modeling", "Taguchi within the noise of Grid for a fifth of the cost; winner's curse handled"],
+  ["5. Evaluation", "WBCD test recall 97.9% (target met); WDBC 92.9%; article's 99.1% not reproducible"], ["6. Deployment", "Predictor reproduces phase 5 exactly; checks, explanations, app, drift alarm"]]
+  .map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("");
+
+/* ---------- init ---------- */
+drawGrid(); openCV(D.chosen.wdbc, null); drawEffects("wdbc"); drawCmp("wdbc"); drawCurse("wdbc");
+drawTh(); drawTest("wbcd"); drawArt5("wdbc"); drawImp("wdbc"); tryFill(); drawDrift(); initStaticTips();
+const secs = $$("section.phase"), links = $$("#nav a");
+addEventListener("scroll", () => { let cur = secs[0].id; secs.forEach(s => { if (s.getBoundingClientRect().top < 120) cur = s.id; }); links.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + cur)); });
+</script>
+</body>
+</html>

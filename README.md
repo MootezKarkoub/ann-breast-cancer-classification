@@ -11,9 +11,10 @@ Main goal: **recall of at least 97%** (catch the cancers), with specificity of a
 
 ## Try it online
 
-**[Open the project site](https://mootezkarkoub.github.io/ann-breast-cancer-classification/)**: the predictor app running in your browser, plus the article and report.
+**[Open the project site](https://mootezkarkoub.github.io/ann-breast-cancer-classification/)**: the predictor app running in your browser, an interactive walkthrough of the six CRISP-DM phases, and the article and report.
 
 - Predictor app: https://mootezkarkoub.github.io/ann-breast-cancer-classification/app.html
+- CRISP-DM walkthrough: https://mootezkarkoub.github.io/ann-breast-cancer-classification/crisp-dm.html
 
 ## Repository layout
 
@@ -26,7 +27,7 @@ Main goal: **recall of at least 97%** (catch the cancers), with specificity of a
 │   ├── figures/               every figure and the summary .json of each phase
 │   ├── models/                trained models, all trial scores, chosen thresholds
 │   └── deployment/            predictor bundles, prediction code, Streamlit app
-└── docs/                      the GitHub Pages site (landing page, app, IEEE article and full report PDFs)
+└── docs/                      the GitHub Pages site (landing page, app, CRISP-DM walkthrough, IEEE article and full report PDFs)
 ```
 
 ## How to run
