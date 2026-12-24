@@ -68,8 +68,8 @@ The saved models were made with **scikit-learn 1.10.0**. With another version, r
 
 ## Documents
 
-- IEEE conference article: [docs/reports/ANN_Breast_Cancer_IEEE.pdf](docs/reports/ANN_Breast_Cancer_IEEE.pdf)
-- Full project report: [docs/reports/ANN_Full_Project_Report.pdf](docs/reports/ANN_Full_Project_Report.pdf)
+- IEEE conference article: [read online](https://mootezkarkoub.github.io/ann-breast-cancer-classification/viewer.html?file=reports/ANN_Breast_Cancer_IEEE.pdf) or [PDF file](docs/reports/ANN_Breast_Cancer_IEEE.pdf)
+- Full project report: [read online](https://mootezkarkoub.github.io/ann-breast-cancer-classification/viewer.html?file=reports/ANN_Full_Project_Report.pdf) or [PDF file](docs/reports/ANN_Full_Project_Report.pdf)
 - Reference article: Rahman et al., "Artificial neural network with Taguchi method for robust classification model to improve classification accuracy of breast cancer", PeerJ Computer Science 7:e344, 2021. https://doi.org/10.7717/peerj-cs.344
 
 ## Team

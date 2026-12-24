@@ -25,14 +25,27 @@ button.on{background:var(--red)}
 .btn.primary:hover{background:var(--red-dk)}
 .pg{font-variant-numeric:tabular-nums;color:var(--g3);padding:0 10px;white-space:nowrap}
 .pg input{width:42px;background:#fff;color:var(--ink);border:0;font:inherit;text-align:center;padding:3px 2px}
+.main{flex:1;display:flex;min-height:0}
 #view{flex:1;overflow:auto;position:relative}
+#toc{width:300px;flex-shrink:0;background:#fff;border-left:1px solid var(--g4);overflow:auto;display:none}
+body.toc-open #toc{display:block}
+body.toc-open #tocBtn{background:#333331;box-shadow:inset 0 -3px 0 var(--red)}
+#toc h2{margin:0;padding:14px 16px 10px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--g1);border-bottom:1px solid var(--g4)}
+#toc ul{list-style:none;margin:0;padding:0}
+#toc ul ul a{padding-left:30px;font-size:13px;color:var(--g1)}
+#toc ul ul ul a{padding-left:44px;font-size:12.5px}
+#toc a{display:flex;gap:8px;justify-content:space-between;padding:6px 16px;color:var(--ink);text-decoration:none;font-size:13.5px;border-left:3px solid transparent;line-height:1.35}
+#toc a:hover{background:var(--g5)}
+#toc a.cur{border-left-color:var(--red);background:var(--g5);font-weight:600}
+#toc a .p{color:var(--g2);font-size:12px;font-variant-numeric:tabular-nums;flex-shrink:0}
+@media (max-width:760px){#toc{position:fixed;top:50px;right:0;bottom:0;width:86vw;z-index:20;box-shadow:-4px 0 14px rgba(0,0,0,.3)}}
 #pages{display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px 0 40px;min-width:min-content}
 .page{background:#fff;position:relative;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
 .page canvas{display:block;width:100%;height:100%}
 #msg{color:#fff;text-align:center;padding:60px 20px;font-size:15px}
 #msg a{color:#fff}
 svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:square}
-@media (max-width:760px){.title,.hide-sm{display:none}.bar{gap:4px;padding:6px 6px}button,select,.btn{padding:6px 8px}}
+@media (max-width:760px){.title,.hide-sm,.bar img.hide-sm{display:none}.bar{gap:4px;padding:6px 6px}button,select,.btn{padding:6px 8px}}
 @media (max-width:520px){.lbl{display:none}}
 @media print{body>*{display:none!important}}
 </style>
@@ -54,10 +67,11 @@ svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
     <button id="zIn" title="Zoom in (Ctrl +)"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
   </div>
   <button id="fit" class="on" title="Fill the page width">Fit width</button>
+  <button id="tocBtn" hidden title="Show or hide the table of contents"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="lbl">Contents</span></button>
   <a class="btn" id="save" download title="Save the PDF"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="lbl">Save</span></a>
   <button id="print" class="btn primary" title="Print"><svg viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H4v-8h16v8h-3M7 14h10v6H7z"/></svg><span class="lbl">Print</span></button>
 </div>
-<div id="view"><div id="msg">Loading the document...</div><div id="pages"></div></div>
+<div class="main"><div id="view"><div id="msg">Loading the document...</div><div id="pages"></div></div><aside id="toc" aria-label="Table of contents"><h2>Contents</h2><ul id="tocList"></ul></aside></div>
 
 <script type="module">
 import * as pdfjsLib from "./lib/pdfjs/pdf.min.mjs";
@@ -78,7 +92,7 @@ if (!DOCS[file]) { msg.innerHTML = 'This document is not available. <a href="ind
 document.title = DOCS[file]; $("title").textContent = DOCS[file];
 $("save").href = file; $("save").setAttribute("download", file.split("/").pop());
 
-let pdf, sizes = [], scale = 1, mode = "fit", rendered = new Map(), observer;
+let pdf, sizes = [], scale = 1, mode = "fit", rendered = new Map(), tocItems = [];
 const STEPS = [0.25, 0.33, 0.5, 0.67, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4];
 const GAP = 40;
 
@@ -127,12 +141,55 @@ try {
   pdf = await pdfjsLib.getDocument({ url: file }).promise;
   for (let i = 1; i <= pdf.numPages; i++) { const vp = (await pdf.getPage(i)).getViewport({ scale: 1 }); sizes.push({ w: vp.width, h: vp.height }); const d = document.createElement("div"); d.className = "page"; pagesEl.appendChild(d); }
   msg.remove(); $("pgN").textContent = pdf.numPages;
+  await buildToc();
   setScale(fitScale("fit"), "fit", false);
 } catch (e) {
   msg.innerHTML = 'The document could not be shown here. <a href="' + file + '">Open the PDF directly</a>';
 }
 
-let raf; view.addEventListener("scroll", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(renderVisible); });
+async function resolveDest(dest) {
+  if (typeof dest === "string") dest = await pdf.getDestination(dest);
+  if (!Array.isArray(dest)) return null;
+  const idx = typeof dest[0] === "object" ? await pdf.getPageIndex(dest[0]) : dest[0];
+  let y = null; const kind = dest[1] && dest[1].name;
+  if (kind === "XYZ") y = dest[3]; else if (kind === "FitH" || kind === "FitBH") y = dest[2];
+  return { idx, y };
+}
+async function buildToc() {
+  const outline = await pdf.getOutline();
+  if (!outline || !outline.length) return;
+  const make = async (items, ul) => {
+    for (const it of items) {
+      const li = document.createElement("li"), a = document.createElement("a");
+      a.href = "#"; const t = document.createElement("span"); t.textContent = it.title; a.appendChild(t);
+      const target = it.dest ? await resolveDest(it.dest).catch(() => null) : null;
+      if (target) { const pn = document.createElement("span"); pn.className = "p"; pn.textContent = target.idx + 1; a.appendChild(pn); tocItems.push({ a, ...target }); }
+      a.addEventListener("click", e => { e.preventDefault(); if (target) goTo(target); if (window.innerWidth <= 760) document.body.classList.remove("toc-open"); });
+      li.appendChild(a); ul.appendChild(li);
+      if (it.items && it.items.length) { const sub = document.createElement("ul"); li.appendChild(sub); await make(it.items, sub); }
+    }
+  };
+  await make(outline, $("tocList"));
+  $("tocBtn").hidden = false;
+  if (window.innerWidth > 1000) document.body.classList.add("toc-open");
+}
+function yOf(t) {
+  const d = pagesEl.children[t.idx]; let off = 0;
+  if (t.y != null) off = Math.max(0, (sizes[t.idx].h - t.y) * scale - 10);
+  return d.offsetTop + off;
+}
+function goTo(t) { view.scrollTop = yOf(t) - 8; }
+function markToc() {
+  if (!tocItems.length) return; const pos = view.scrollTop + 60; let cur = null;
+  for (const t of tocItems) { if (yOf(t) <= pos) cur = t; }
+  tocItems.forEach(t => t.a.classList.toggle("cur", t === cur));
+  if (cur && document.body.classList.contains("toc-open")) { const r = cur.a.getBoundingClientRect(), tr = $("toc").getBoundingClientRect(); if (r.top < tr.top + 40 || r.bottom > tr.bottom) cur.a.scrollIntoView({ block: "center" }); }
+}
+const placeToc = () => { $("toc").style.top = window.innerWidth <= 760 ? document.querySelector(".bar").offsetHeight + "px" : ""; };
+placeToc(); window.addEventListener("resize", placeToc);
+$("tocBtn").onclick = () => { document.body.classList.toggle("toc-open"); if (mode === "fit" || mode === "page") setScale(fitScale(mode), mode); };
+
+let raf; view.addEventListener("scroll", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { renderVisible(); markToc(); }); });
 window.addEventListener("resize", () => { if (mode === "fit" || mode === "page") setScale(fitScale(mode), mode); });
 $("zIn").onclick = () => step(1); $("zOut").onclick = () => step(-1);
 $("fit").onclick = () => setScale(fitScale("fit"), "fit");
