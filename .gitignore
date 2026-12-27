@@ -7,3 +7,8 @@ Thumbs.db
 *.log
 *.out
 *.synctex.gz
+
+# written by the notebook when it runs
+notebooks/figures/
+notebooks/models/
+notebooks/data/processed/
