@@ -213,13 +213,14 @@ footer img{height:30px}
       <svg id="net" viewBox="0 0 460 260" style="width:100%"></svg>
       <div><table><thead><tr><th>Fixed setting</th><th>Value</th></tr></thead><tbody>
         <tr data-t="scikit-learn's neural network for classification, glued to the scaler in a Pipeline so the scaler is refitted in every fold."><td>Model</td><td>MLPClassifier in a Pipeline</td></tr>
-        <tr data-t="ReLU: negative → 0, positive unchanged (hidden layers). Sigmoid: turns the output into a probability 0–1."><td>Activations</td><td>ReLU / sigmoid</td></tr>
-        <tr data-t="The method that adjusts the connections. Adapts the step for each connection."><td>Optimizer</td><td>Adam</td></tr>
-        <tr data-t="Epoch = one pass over all learning patients. Stops early when the error improves by less than 0.0001 for 10 epochs."><td>Epochs</td><td>max 1000, stop after 10 without progress</td></tr>
+        <tr data-t="ReLU: negative → 0, positive unchanged (hidden layers). Logistic (sigmoid): turns the single output into a probability between 0 and 1."><td>Activations</td><td>ReLU (hidden layers), logistic (output)</td></tr>
+        <tr data-t="Backpropagation sends the error from the output back through the layers to find how much each connection is to blame. Adam then adjusts each connection, with its own step size."><td>Learning</td><td>Backpropagation with the Adam optimizer</td></tr>
+        <tr data-t="Epoch = one pass over all learning patients. No early stopping on a validation set; training only ends before 1000 epochs when the training error stops improving (less than 0.0001 for 10 epochs)."><td>Epochs</td><td>up to 1000</td></tr>
         <tr data-t="Small penalty on strong connections, against memorizing the training patients."><td>L2 penalty</td><td>0.0001</td></tr>
         <tr data-t="Probability above the threshold → malignant. Tuned in phase 5 on the training set: 0.40 for WBCD, 0.5 kept for WDBC."><td>Decision threshold</td><td>0.5 (tuned in phase 5)</td></tr>
       </tbody></table>
-      <p class="note">Hover the neurons on the left, and the rows of the table.</p></div>
+      <p class="note">Hover the neurons on the left, and the rows of the table.</p>
+      <div class="callout"><b>How it learns:</b> for each batch of patients the network predicts a probability, measures its error, and backpropagation finds how much each connection contributed to that error. Adam then nudges every connection to reduce it, with a small L2 penalty so that no connection grows too strong. This is repeated for up to 1000 epochs.</div></div>
     </div>
   </div>
 
@@ -231,6 +232,19 @@ footer img{height:30px}
         <div id="curveBtns"></div>
         <p class="note">Click a line name to highlight it; hover a line to read the error at that epoch. The vertical scale is logarithmic.</p>
       </div>
+    </div>
+  </div>
+
+  <div class="card"><h3>How every design is scored and chosen</h3>
+    <div class="grid2">
+      <div><p><b><span class="term" data-t="Cross-validation: the training set is cut into 5 parts. Each part is used once to test a network trained on the other 4, so every patient is tested exactly once and the test set is never touched.">Cross-validation</span>, 5 folds × 3 seeds.</b> The 455 (WDBC) or 546 (WBCD) training patients are cut into 5 <span class="term" data-t="Stratified: every part keeps the same share of cancers as the whole training set (about 37% for WDBC, 35% for WBCD).">stratified</span> parts. A network is trained on 4 parts and tested on the 5th, five times, so each part is tested once. This is repeated with 3 different starting weights (seeds 42, 43, 44). <b>Each score is the average of 15 runs</b>, so one lucky split or one lucky start cannot decide the winner.</p></div>
+      <div><p><b>The selection rule, fixed before the search:</b></p>
+        <ol style="margin:0;padding-left:20px">
+          <li>keep only the designs whose mean <b>specificity is at least 96%</b> (otherwise "malignant for everyone" would win on recall);</li>
+          <li>among them, take the highest mean <b>recall</b>;</li>
+          <li>if two designs tie, take the higher F1-score.</li>
+        </ol>
+        <p class="note">The same folds, seeds, metrics and rule are used by Grid Search, Taguchi and Random Search.</p></div>
     </div>
   </div>
 
@@ -768,7 +782,8 @@ function drawTest(k) {
     <div></div><div style="text-align:center;color:#666">predicted benign</div><div style="text-align:center;color:#666">predicted malignant</div>
     <div style="color:#666">true benign</div>${cell(T.tn, "correct", `<b>${T.tn} true negatives</b>: benign tumors correctly left alone.`, "#555", "#fff")}${cell(T.fp, "false alarm", `<b>${T.fp} false alarms</b>: benign tumors called malignant → an extra test.`, T.fp ? "#ffe0b2" : "#f3f3f3", "#333")}
     <div style="color:#666">true malignant</div>${cell(T.fn, "missed cancer", `<b>${T.fn} missed cancers</b>: patients with cancer called benign. The error we fear most.`, T.fn ? "#fdd" : "#f3f3f3", "#C90C0F")}${cell(T.tp, "caught", `<b>${T.tp} cancers caught</b> out of ${T.tp + T.fn}.`, "#C90C0F", "#fff")}</div>`;
-  $("#teScores").innerHTML = ["recall", "specificity", "f1", "accuracy"].map(m => barRow(MN[m], T[m], null, TG[m], 85, m === "recall" ? `<br>one patient = ${(100 / (T.tp + T.fn)).toFixed(1)} points` : m === "specificity" ? `<br>one patient = ${(100 / (T.tn + T.fp)).toFixed(1)} points` : "")).join("");
+  $("#teScores").innerHTML = ["recall", "specificity", "f1", "accuracy"].map(m => barRow(MN[m], T[m], null, TG[m], 85, m === "recall" ? `<br>one patient = ${(100 / (T.tp + T.fn)).toFixed(1)} points` : m === "specificity" ? `<br>one patient = ${(100 / (T.tn + T.fp)).toFixed(1)} points` : "")).join("")
+    + `<div class="bar" data-t="<b>ROC AUC</b>: the chance that a random cancer gets a higher probability than a random benign tumor. 1 = perfect ranking, 0.5 = coin toss. It does not depend on the threshold."><span class="lab" style="width:100px">ROC AUC</span><div class="track"><div class="fill" style="width:${Math.max(0, Math.min(100, (T.roc_auc - 85) / 15 * 100))}%"></div></div><span class="val">${(T.roc_auc / 100).toFixed(3)}</span></div>`;
   const s = $("#strip"); s.innerHTML = ""; const W = 560, m = { l: 104, r: 14 }, X = p => m.l + 12 + p * (W - m.l - m.r - 24);
   [[0, "benign", 60], [1, "malignant", 160]].forEach(([c, lab, y]) => { el("rect", { x: m.l, y: y - 38, width: W - m.l - m.r, height: 76, fill: c ? "#fdf3f3" : "#f6f6f6" }, s);
     const t = el("text", { x: m.l - 8, y: y + 4, "text-anchor": "end", "font-size": 12, fill: "#444" }, s); t.textContent = "true " + lab; });
