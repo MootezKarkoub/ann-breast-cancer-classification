@@ -21,29 +21,27 @@ Main goal: **recall of at least 97%** (catch the cancers), with specificity of a
 ```
 .
 ├── notebooks/                 the code: open Jupyter here (paths are relative to this folder)
-│   ├── Project1_ANN_Full.ipynb  the whole project: all six CRISP-DM phases in one notebook
-│   ├── requirements.txt
-│   ├── data/                  raw WBCD file and processed/ train and test sets, folds
-│   ├── figures/               every figure and the summary .json of each phase
-│   ├── models/                trained models, all trial scores, chosen thresholds
-│   └── deployment/            predictor bundles, prediction code, Streamlit app
+│   ├── Project1_ANN_Full.ipynb  the whole project: all six CRISP-DM phases, with every result saved inside
+│   ├── data/                  the raw WBCD file (WDBC comes with scikit-learn)
+│   └── deployment/            predictor files, prediction code, Streamlit app
 └── docs/                      the GitHub Pages site (home page, app, CRISP-DM walkthrough, PDF viewer, article and report)
 ```
 
 ## How to run
 
+Open `notebooks/Project1_ANN_Full.ipynb` in Jupyter or VS Code and run it from top to bottom. The first cell installs the packages. The full run takes about 25 minutes, mostly for the modeling search. All results are already saved in the notebook, so it can also be read without running it.
+
+When it runs, the notebook creates the `figures/`, `models/` and `data/processed/` folders and rebuilds the files in `deployment/`.
+
+To use the trained models directly, from `notebooks/`:
+
 ```bash
-pip install -r notebooks/requirements.txt
-cd notebooks
-jupyter notebook Project1_ANN_Full.ipynb
+pip install -r deployment/requirements.txt
+streamlit run deployment/app.py                    # the app, at http://localhost:8501
+python deployment/ann_predict.py wbcd --example    # the command line
 ```
 
-The notebook runs from top to bottom (the modeling search takes about 25 minutes). All the files it writes (processed data, figures, models, predictor) are already included, so it can also be read without running it.
-
-Streamlit app: `streamlit run deployment/app.py` (from `notebooks/`), then open http://localhost:8501.
-Command line: `python deployment/ann_predict.py wbcd --example`.
-
-The saved models were made with **scikit-learn 1.10.0**. With another version, re-run the notebook from Phase 4 onward to rebuild them.
+The saved predictors were made with **scikit-learn 1.10.0**. With another version, re-run the notebook to rebuild them.
 
 ## Method in short
 
